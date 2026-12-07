@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#172554">
+<meta name="description" content="Laboratorium virtual motherboard dengan simulasi pemasangan komponen komputer berbentuk fisik.">
+<title>DETektif Papan Induk — Computer Detective Academy v2.1</title>
+<style>
+:root{
+  /* Modern EduTech palette: navy + violet + teal */
+  --ink:#1e293b;--muted:#64748b;--purple:#6d4ae8;--purple2:#8b78ed;--deep:#182449;
+  --blue:#3978d8;--green:#159b78;--orange:#e99a35;--red:#d95362;
+  --paper:#ffffff;--bg:#f5f7fc;--line:#e3e8f2;--soft:#f0edff;
+  --shadow:0 12px 30px rgba(31,41,71,.07);--radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #bdaaff;outline-offset:3px}
+.app-shell{min-height:100vh;display:grid;grid-template-columns:252px minmax(0,1fr)}
+.sidebar{background:linear-gradient(180deg,#182449 0%,#30266c 100%);color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:24px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px}
+.brand-mark{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#a98aff,#6e4ad5);display:grid;place-items:center;font-weight:900;font-size:23px;box-shadow:0 8px 20px #14072f66}
+.brand-title{font-size:15px;font-weight:900;line-height:1.15;letter-spacing:.2px}
+.brand-sub{font-size:10px;color:#c9b9f4;margin-top:4px;letter-spacing:1.2px;text-transform:uppercase}
+.nav-label{font-size:10px;color:#b8a8e4;text-transform:uppercase;letter-spacing:1.4px;padding:0 12px;margin:4px 0 2px}
+.nav-list{display:grid;gap:6px}
+.nav-btn{border:0;background:transparent;color:#ded5f5;text-align:left;padding:12px 13px;border-radius:14px;display:flex;align-items:center;gap:12px;font-weight:650;font-size:13px;transition:.2s}
+.nav-btn .nav-icon{width:24px;height:24px;display:grid;place-items:center;font-size:17px}
+.nav-btn:hover{background:#ffffff14;color:#fff;transform:translateX(2px)}
+.nav-btn.active{background:#fff;color:var(--deep);box-shadow:0 8px 22px #14072f44}
+.sidebar-bottom{margin-top:auto;background:#ffffff12;border:1px solid #ffffff20;border-radius:18px;padding:14px}
+.sidebar-bottom strong{font-size:12px;display:block;margin-bottom:5px}
+.sidebar-bottom p{font-size:11px;line-height:1.5;color:#d4c8ef;margin:0}
+.offline-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#55e2a8;margin-right:6px}
+.main-area{min-width:0;padding:24px clamp(18px,3vw,42px) 46px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+.crumb{font-size:12px;color:var(--muted);font-weight:700}
+.top-actions{display:flex;align-items:center;gap:10px}
+.student-chip{background:#fff;border:1px solid var(--line);padding:8px 12px;border-radius:999px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:750;box-shadow:0 4px 12px #26145208}
+.avatar-mini{width:27px;height:27px;border-radius:50%;background:#eee7ff;color:#5830ba;display:grid;place-items:center;font-weight:900}
+.xp-chip{background:#fff7e9;border:1px solid #f5e2c2;color:#9a5a10;padding:9px 12px;border-radius:999px;font-size:12px;font-weight:850}
+.mobile-nav{display:none}
+.view{display:none;animation:rise .28s ease}
+.view.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+h1,h2,h3,h4,p{margin-top:0}
+h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.6px;line-height:1.08;margin-bottom:14px}
+h2{font-size:25px;letter-spacing:-.7px;margin-bottom:8px}
+h3{font-size:17px;letter-spacing:-.25px;margin-bottom:8px}
+p{line-height:1.65}
+.muted{color:var(--muted)}
+.eyebrow{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:900;color:var(--purple);margin-bottom:10px}
+.hero{background:linear-gradient(120deg,#182449 0%,#4936a5 58%,#6d4ae8 100%);border-radius:28px;padding:clamp(22px,4vw,38px);color:#fff;display:grid;grid-template-columns:1.25fr .75fr;gap:22px;overflow:hidden;position:relative;box-shadow:0 18px 38px #3c1a7c24}
+.hero:before,.hero:after{content:"";position:absolute;border:1px solid #ffffff1b;border-radius:50%;pointer-events:none}
+.hero:before{width:300px;height:300px;right:-100px;top:-150px}
+.hero:after{width:220px;height:220px;right:80px;bottom:-170px}
+.hero .eyebrow{color:#d5c5ff}
+.hero p{color:#e8e0fb;max-width:590px;font-size:14px;margin-bottom:20px}
+.hero h1{max-width:600px}
+.hero-art{display:flex;align-items:center;justify-content:center;min-height:210px;position:relative;z-index:1}
+.hero-art svg{width:min(100%,330px);height:auto;filter:drop-shadow(0 18px 18px #16083266)}
+.hero-buttons{display:flex;flex-wrap:wrap;gap:10px}
+.btn{border:0;border-radius:13px;padding:11px 16px;font-weight:850;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.18s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.03)}
+.btn:active{transform:translateY(0)}
+.btn-primary{background:var(--purple);color:#fff;box-shadow:0 8px 18px #673bd433}
+.btn-light{background:#fff;color:var(--deep)}
+.btn-ghost{background:#f3efff;color:#5936b4}
+.btn-outline{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn-green{background:#e5f8f1;color:#147b58}
+.btn-orange{background:#fff3e2;color:#9c5b12}
+.btn-danger{background:#fff0f1;color:#b33d4a}
+.btn-small{padding:8px 11px;border-radius:10px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+.name-box{display:flex;gap:8px;max-width:430px;margin-top:18px}
+.name-box input{min-width:0;flex:1;background:#ffffff18;border:1px solid #ffffff48;color:#fff;border-radius:12px;padding:11px 13px;font-size:13px}
+.name-box input::placeholder{color:#d8cff0}
+.name-note{font-size:10px;color:#d5c9f0;margin-top:7px}
+.grid{display:grid;gap:16px}
+.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0}
+.stat-card,.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.stat-card{padding:16px;display:flex;align-items:center;gap:12px}
+.stat-icon{width:42px;height:42px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:20px}
+.stat-number{font-size:21px;font-weight:950;letter-spacing:-.7px}
+.stat-label{font-size:11px;color:var(--muted);font-weight:700;margin-top:2px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:26px 0 14px}
+.section-head p{margin:0;font-size:12px;color:var(--muted)}
+.path-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.path-card{padding:18px;position:relative;overflow:hidden;min-height:160px}
+.path-card .path-icon{font-size:25px;margin-bottom:12px}
+.path-card h3{font-size:15px}
+.path-card p{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:14px}
+.path-card .path-tag{font-size:10px;font-weight:850;color:var(--purple);background:#f0ebff;padding:5px 8px;border-radius:999px}
+.progress-wrap{background:#eeeaf5;height:8px;border-radius:99px;overflow:hidden}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#6b43d8,#32bd91);border-radius:99px;transition:width .35s}
+.card{padding:20px}
+.page-intro{display:flex;justify-content:space-between;gap:18px;align-items:start;margin:8px 0 20px}
+.page-intro p{font-size:13px;color:var(--muted);max-width:720px;margin:0}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#f0ebff;color:#5a36b8;font-size:10px;font-weight:900;white-space:nowrap}
+.pill.green{background:#e7f8f1;color:#16815c}
+.pill.orange{background:#fff3e2;color:#9d5e16}
+.pill.blue{background:#eaf2ff;color:#2c64b8}
+.material-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:16px}
+.material-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.part-card{border:1px solid var(--line);background:#fff;border-radius:16px;padding:13px;text-align:left;display:flex;gap:11px;align-items:center;transition:.18s}
+.part-card:hover,.part-card.selected{border-color:#b9a5f5;box-shadow:0 8px 18px #6039c314;transform:translateY(-1px)}
+.part-card.selected{background:#f8f5ff}
+.part-number{width:30px;height:30px;border-radius:10px;background:#eee8ff;color:#5936b8;display:grid;place-items:center;font-size:12px;font-weight:950;flex-shrink:0}
+.part-card strong{font-size:12px;display:block}
+.part-card small{font-size:10px;color:var(--muted);display:block;margin-top:3px}
+.detail-panel{position:sticky;top:20px;align-self:start}
+.detail-visual{height:96px;border-radius:16px;background:linear-gradient(135deg,#e8e0ff,#f3efff);display:flex;align-items:center;justify-content:center;font-size:45px;margin-bottom:15px}
+.detail-panel p{font-size:12px;margin:8px 0;color:#5e5871}
+.info-row{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:95px 1fr;gap:10px;font-size:11px;line-height:1.5}
+.info-row b{color:#514a68}
+.board-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(270px,.75fr);gap:16px;align-items:stretch}
+.board-card{padding:12px;overflow:hidden}
+.board-wrap{background:linear-gradient(145deg,#f3f8f4,#eaf1ef);border-radius:18px;padding:8px;min-height:390px;display:grid;place-items:center}
+.board-svg{width:100%;height:auto;max-height:520px;display:block}
+.part-hotspot{cursor:pointer;outline:none;pointer-events:bounding-box}
+.part-hotspot .focus-ring{fill:none;stroke:transparent;stroke-width:5;stroke-dasharray:7 6}
+.part-hotspot:hover .focus-ring,.part-hotspot.selected .focus-ring{stroke:#ffca61}
+.part-hotspot.selected .component-fill{filter:drop-shadow(0 0 5px #fff2a8)}
+.part-hotspot:focus .focus-ring{stroke:#ffca61}
+.board-detail{display:flex;flex-direction:column;gap:12px}
+.board-detail .detail-visual{height:130px}
+.board-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.legend-item{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.legend-dot{width:8px;height:8px;border-radius:50%;background:#f2ad3e}
+.note{background:#fff8e9;border:1px solid #f5e4c5;border-radius:14px;padding:11px 13px;font-size:11px;color:#79511d;line-height:1.5}
+.sim-layout{display:grid;grid-template-columns:1fr .9fr;gap:16px}
+.sim-workspace{background:linear-gradient(135deg,#f4f0ff,#edf4ff);border-radius:20px;padding:20px;min-height:300px}
+.sim-piece{background:#fff;border:2px dashed #b6a4ed;border-radius:18px;padding:20px;text-align:center;max-width:260px;margin:18px auto;cursor:grab;box-shadow:0 8px 18px #45218a12}
+.sim-piece .piece-icon{font-size:45px}
+.sim-piece strong{display:block;margin:8px 0 3px}
+.sim-target{border:2px dashed #a6a0b6;border-radius:18px;padding:20px;text-align:center;background:#ffffffad;max-width:300px;margin:0 auto;min-height:105px;display:grid;place-items:center;color:var(--muted)}
+.sim-target.ready{border-color:var(--purple);background:#f6f1ff;color:var(--purple)}
+.sim-target.correct{border-color:var(--green);background:#e9faf3;color:#167a59}
+.step-dots{display:flex;gap:7px;margin:14px 0}
+.step-dot{width:26px;height:7px;border-radius:99px;background:#e5e0ee}
+.step-dot.done{background:var(--green)}
+.step-dot.current{background:var(--purple)}
+.case-card{background:linear-gradient(135deg,#fff,#faf8ff);border:1px solid var(--line);border-radius:20px;padding:22px}
+.case-number{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--purple);font-weight:950}
+.case-symptom{font-size:20px;line-height:1.35;font-weight:850;letter-spacing:-.4px;margin:12px 0}
+.option-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.option-btn{background:#fff;border:1px solid var(--line);padding:12px;border-radius:13px;text-align:left;font-size:12px;font-weight:750;color:var(--ink);transition:.15s}
+.option-btn:hover{border-color:#b9a5f5;background:#faf8ff}
+.option-btn.selected{border-color:var(--purple);background:#f1ecff;color:#4d2aa9;box-shadow:inset 0 0 0 1px var(--purple)}
+.option-btn.correct{border-color:var(--green);background:#eaf9f2;color:#147852}
+.option-btn.wrong{border-color:var(--red);background:#fff0f1;color:#ae3c49}
+.feedback{padding:13px 15px;border-radius:14px;font-size:12px;line-height:1.55;margin-top:13px}
+.feedback.good{background:#e8f8f1;color:#146b50;border:1px solid #c8efdf}
+.feedback.bad{background:#fff1f2;color:#9f3542;border:1px solid #f5d3d7}
+.quiz-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tab-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 13px;font-size:11px;font-weight:850;color:var(--muted)}
+.tab-btn.active{background:#eee8ff;color:#5633b2;border-color:#d7c9ff}
+.match-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.match-row{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;align-items:center;background:#faf9fd;border:1px solid var(--line);padding:10px;border-radius:13px}
+.match-row label{font-size:11px;font-weight:800}
+.match-row select{width:100%;min-width:0;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px;font-size:11px}
+.question{padding:16px 0;border-bottom:1px solid var(--line)}
+.question:last-child{border-bottom:0}
+.question h3{font-size:14px;line-height:1.5}
+.q-options{display:grid;gap:8px;margin-top:10px}
+.q-option{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:12px;cursor:pointer}
+.q-option:has(input:checked){background:#f4f0ff;border-color:#b7a1f4}
+.q-option input{accent-color:var(--purple);margin-top:2px}
+.essay-box{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical;font-size:12px}
+.check-list{display:grid;gap:8px;margin-top:12px}
+.check-line{display:flex;gap:8px;align-items:flex-start;font-size:11px;color:#5d5770}
+.check-line input{accent-color:var(--purple);margin-top:2px}
+.result-hero{background:linear-gradient(120deg,#28145a,#5933a8);color:#fff;padding:22px;border-radius:20px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.result-score{font-size:44px;font-weight:950;letter-spacing:-2px}
+.result-hero p{font-size:12px;color:#e1d8f7;margin:3px 0 0}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.result-stat{background:#faf9fd;border:1px solid var(--line);padding:13px;border-radius:14px}
+.result-stat b{font-size:20px;display:block}
+.result-stat span{font-size:10px;color:var(--muted)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.support-card{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff}
+.support-card h3{font-size:14px}
+.support-card p{font-size:11px;color:var(--muted)}
+.reveal{display:none;background:#f5f1ff;border-radius:12px;padding:11px;font-size:11px;line-height:1.55;margin-top:10px;color:#514080}
+.reveal.show{display:block}
+.field{display:grid;gap:6px;margin:10px 0}
+.field label{font-size:11px;font-weight:850}
+.field input,.field textarea,.field select{border:1px solid var(--line);border-radius:11px;padding:11px;background:#fff;min-width:0;font-size:12px}
+.field textarea{min-height:76px;resize:vertical}
+.reflection-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.reflection-grid .field{margin:0}
+.badges{display:flex;flex-wrap:wrap;gap:9px}
+.badge-item{background:#faf8ff;border:1px solid #e6defb;border-radius:14px;padding:11px 13px;display:flex;align-items:center;gap:9px;font-size:11px;font-weight:800}
+.badge-item.locked{filter:grayscale(1);opacity:.42}
+.toast{position:fixed;right:20px;bottom:20px;z-index:1000;background:#26124f;color:#fff;padding:13px 17px;border-radius:14px;box-shadow:0 12px 28px #1c0c3d55;font-size:12px;font-weight:750;opacity:0;transform:translateY(15px);pointer-events:none;transition:.25s;max-width:min(360px,calc(100vw - 40px))}
+.toast.show{opacity:1;transform:translateY(0)}
+.footer-note{font-size:10px;color:var(--muted);text-align:center;margin-top:26px}
+hr.soft{border:0;border-top:1px solid var(--line);margin:15px 0}
+.hidden{display:none!important}
+@media(max-width:1100px){
+  .app-shell{grid-template-columns:220px minmax(0,1fr)}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .path-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:820px){
+  .app-shell{display:block}
+  .sidebar{display:none}
+  .main-area{padding:17px 15px 35px}
+  .mobile-nav{display:flex;gap:6px;overflow:auto;padding:8px;background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:18px;scrollbar-width:none}
+  .mobile-nav .nav-btn{white-space:nowrap;color:var(--muted);padding:9px 11px;font-size:11px}
+  .mobile-nav .nav-btn.active{background:#eee8ff;color:#5734b2;box-shadow:none}
+  .hero{grid-template-columns:1fr}
+  .hero-art{display:none}
+  .material-layout,.board-layout,.sim-layout{grid-template-columns:1fr}
+  .detail-panel{position:static}
+  .board-wrap{min-height:280px}
+  .page-intro{display:block}
+}
+@media(max-width:560px){
+  .topbar{align-items:flex-start;flex-direction:column}
+  .top-actions{width:100%;justify-content:space-between}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .stat-card{padding:12px;gap:8px}
+  .stat-icon{width:34px;height:34px;font-size:17px}
+  .stat-number{font-size:18px}
+  .path-grid,.material-grid,.option-grid,.match-grid,.two-col,.reflection-grid{grid-template-columns:1fr}
+  .name-box{flex-direction:column}
+  .name-box .btn{width:100%}
+  .match-row{grid-template-columns:1fr}
+  .result-hero{align-items:flex-start;flex-direction:column}
+  .result-grid{grid-template-columns:repeat(3,1fr)}
+  .case-symptom{font-size:17px}
+  .board-wrap{min-height:220px;padding:0}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{
+  .sidebar,.mobile-nav,.topbar,.btn,.nav-btn{display:none!important}
+  .app-shell{display:block}
+  .main-area{padding:0}
+  body{background:#fff}
+  .card,.stat-card{box-shadow:none}
+}
+
+
+/* === Simulation v2.1: physical computer components, not generic placeholders === */
+.sim-layout{grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:16px;align-items:stretch}
+#simContent{min-width:0}
+.sim-mission-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sim-mission-head h2{margin-bottom:7px}
+.sim-mission-head p{font-size:12px;color:#64748b;line-height:1.55;margin-bottom:10px}
+.sim-board-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:14px 0 8px}
+.sim-board-heading strong{font-size:12px;color:#172554}
+.sim-board-heading span{font-size:10px;color:#64748b}
+.sim-board-stage{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:17px;background:linear-gradient(145deg,#edf7f2,#eef3fa);border:1px solid #d8e5e1;isolation:isolate}
+.sim-board-stage .board-svg{position:absolute;inset:0;width:100%;height:100%;max-height:none;pointer-events:none}
+.sim-board-stage .part-hotspot{pointer-events:none}
+.sim-board-caption{font-size:10px;color:#64748b;line-height:1.5;margin-top:8px}
+.sim-dropzone{position:absolute;z-index:5;border:2px solid transparent;background:transparent;border-radius:10px;padding:0;cursor:pointer;touch-action:manipulation;transition:background .16s,border-color .16s,box-shadow .16s}
+.sim-dropzone:hover{border-color:#dc2626;background:#dc262610;box-shadow:0 0 0 3px #dc26261c}
+.sim-dropzone.is-target{border:2px dashed #f59e0b;background:#f59e0b16;box-shadow:0 0 0 3px #f59e0b24}
+.sim-dropzone.is-target:hover,.sim-dropzone.is-target:focus-visible{border-style:solid;background:#0d948822;border-color:#0d9488;box-shadow:0 0 0 4px #0d948822}
+.sim-dropzone.is-complete{border:2px solid #16a34a;background:#16a34a12;cursor:default}
+.sim-dropzone.is-complete::after{content:"✓";position:absolute;right:-8px;top:-11px;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:#16a34a;color:white;font-size:14px;font-weight:900;box-shadow:0 2px 7px #14532d44}
+.sim-installed{position:absolute;z-index:4;pointer-events:none;filter:drop-shadow(0 4px 4px #071b2b55);animation:componentSeat .36s cubic-bezier(.2,.8,.2,1)}
+.sim-installed svg{display:block;width:100%;height:100%;overflow:visible}
+.sim-installed-cpu{left:36.7%;top:18.4%;width:20.3%;height:27.5%}
+.sim-installed-ram{left:53.5%;top:26.4%;width:30%;height:13.5%;transform:rotate(90deg)}
+.sim-installed-atx24{left:77.2%;top:18.4%;width:8.8%;height:35%}
+.sim-installed-sata{left:74.7%;top:61.2%;width:22%;height:14%}
+.sim-installed-gpu{left:27%;top:53.4%;width:39%;height:19%}
+@keyframes componentSeat{from{opacity:0;filter:drop-shadow(0 1px 1px #071b2b22)}to{opacity:1;filter:drop-shadow(0 4px 4px #071b2b55)}}
+.sim-workspace{background:linear-gradient(155deg,#f7f9ff,#f0faf8);border:1px solid #dce7ee;border-radius:19px;padding:20px;min-height:320px;display:flex;flex-direction:column}
+.sim-workspace .eyebrow{margin-bottom:7px}
+.sim-workspace h3{color:#172554;margin-bottom:6px}
+.sim-workspace>p{font-size:11px;line-height:1.55;margin-bottom:12px}
+.sim-piece{display:block;width:100%;max-width:none;margin:8px 0 12px;padding:12px;background:#fff;border:1px solid #dce5ed;border-radius:16px;text-align:left;cursor:grab;box-shadow:0 6px 18px #1e293b0a;touch-action:manipulation;transition:border-color .16s,box-shadow .16s,transform .16s}
+.sim-piece:hover{border-color:#9b8cf0;box-shadow:0 10px 22px #4338ca14;transform:translateY(-1px)}
+.sim-piece.selected{border:2px solid #0d9488;background:#f0fdfa;box-shadow:0 0 0 4px #0d948812}
+.sim-piece:active{cursor:grabbing}
+.sim-piece:focus-visible{outline:3px solid #0d9488;outline-offset:3px}
+.piece-topline{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#64748b;font-size:9px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
+.piece-illustration{min-height:142px;display:grid;place-items:center;margin:6px 0 2px;padding:6px 10px;border-radius:12px;background:linear-gradient(135deg,#f8fafc,#eef4f8);overflow:hidden}
+.piece-illustration svg{display:block;width:100%;max-width:330px;max-height:158px;height:auto}
+.piece-label{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #edf0f4;padding-top:10px}
+.piece-label strong{display:block;color:#172554;font-size:13px}
+.piece-label small{display:block;color:#64748b;font-size:10px;margin-top:3px}
+.piece-grip{font-size:18px;color:#94a3b8;flex-shrink:0}
+.sim-touch-help{font-size:10px;color:#64748b;line-height:1.5;margin:0 0 10px}
+.sim-confirm{width:100%;min-height:44px}
+.sim-target-hint{display:flex;align-items:center;gap:8px;padding:10px 11px;margin:0 0 10px;background:#fff8e8;border:1px solid #f6dfae;border-radius:12px;color:#805312;font-size:10px;line-height:1.45}
+.sim-target-hint .hint-dot{width:9px;height:9px;border-radius:50%;background:#f59e0b;flex-shrink:0}
+.sim-feedback-area{margin-top:auto;padding-top:10px}
+.sim-feedback-area .feedback{font-size:11px;line-height:1.55}
+.sim-piece.is-installed{cursor:default;opacity:.72}
+.sim-piece.is-installed:hover{transform:none}
+@media(max-width:820px){
+ .sim-layout{grid-template-columns:1fr}
+ .sim-board-stage{max-width:680px;margin-inline:auto}
+ .sim-workspace{min-height:0}
+ .piece-illustration{min-height:130px}
+}
+@media(max-width:560px){
+ .sim-workspace{padding:14px}
+ .sim-board-heading{align-items:flex-start;flex-direction:column;gap:3px}
+ .sim-board-stage{border-radius:13px}
+ .sim-dropzone{border-width:1.5px}
+ .piece-illustration{min-height:118px;padding:5px}
+ .piece-illustration svg{max-height:130px}
+ .sim-installed-cpu{left:36.7%;top:18.4%;width:20.3%;height:27.5%}
+}
+
+/* === Palette refinement v1.1: high contrast, calm surfaces === */
+body{background:var(--bg);color:var(--ink)}
+.main-area{background:var(--bg)}
+.card,.stat-card{border-color:var(--line)}
+.part-card{
+  color:var(--ink) !important;
+  background:#fff !important;
+  border:1px solid #e1e7f0 !important;
+  box-shadow:0 3px 10px rgba(31,41,71,.035);
+}
+.part-card strong{
+  color:#24324a !important;
+  font-weight:850;
+  letter-spacing:-.1px;
+}
+.part-card small{color:#64748b !important}
+.part-card:hover{
+  background:#f8f7ff !important;
+  border-color:#b9a9f4 !important;
+  box-shadow:0 8px 18px rgba(89,64,173,.10);
+}
+.part-card.selected{
+  background:#f0edff !important;
+  border:1.5px solid #8065e8 !important;
+  box-shadow:0 7px 18px rgba(109,74,232,.13);
+}
+.part-card.selected strong{color:#432b9a !important}
+.part-card.selected small{color:#5d5680 !important}
+.part-number{
+  background:#e9e4ff !important;
+  color:#5637bd !important;
+  border:1px solid #ded5ff;
+}
+.part-card.selected .part-number{
+  background:#6d4ae8 !important;
+  color:#fff !important;
+  border-color:#6d4ae8;
+}
+.pill{background:#eeeaff;color:#5135b3}
+.pill.green{background:#e5f6f0;color:#147858}
+.pill.orange{background:#fff3df;color:#955b17}
+.pill.blue{background:#eaf1ff;color:#2c60ad}
+.detail-visual{background:linear-gradient(135deg,#e8e3ff,#e8f5f2);color:#4935a0}
+.info-row{border-color:#e8ecf3}
+.info-row b{color:#34435b}
+.progress-wrap{background:#e7ebf3}
+.progress-bar{background:linear-gradient(90deg,#6d4ae8,#20ad91)}
+.nav-btn.active{color:#30216f}
+.btn-primary{background:#6545dc;box-shadow:0 7px 16px rgba(101,69,220,.22)}
+.btn-ghost{background:#efebff;color:#5134b1}
+.btn-green{background:#e5f6f0;color:#147858}
+.note{background:#fff8e9;border-color:#f2e2c5;color:#77511f}
+@media (prefers-contrast: more){
+  .part-card,.part-card strong,.part-card small{color:#172033 !important}
+  .part-card.selected{border:2px solid #4d2dbd !important}
+}
+
+
+/* ============================================================
+   COMPUTER DETECTIVE ACADEMY — FULL REDESIGN v2
+   ============================================================ */
+:root{
+  --ink:#0f172a;--muted:#64748b;--purple:#4338ca;--purple2:#6366f1;--deep:#172554;
+  --blue:#2563eb;--green:#16a34a;--teal:#0d9488;--orange:#f59e0b;--red:#dc2626;
+  --paper:#ffffff;--bg:#f8fafc;--line:#e2e8f0;--soft:#eef2ff;
+  --shadow:0 14px 34px rgba(23,37,84,.065);--radius:20px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.app-shell{grid-template-columns:268px minmax(0,1fr);min-height:100vh}
+.sidebar{background:#172554;color:#fff;padding:24px 16px 18px;gap:20px;border-right:1px solid #253768;box-shadow:8px 0 28px rgba(23,37,84,.06);z-index:40}
+.sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 7px 8px}
+.brand{padding:0;gap:11px}
+.brand-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#0d9488,#4338ca);box-shadow:0 8px 20px #08153c66;font-size:22px}
+.brand-title{font-size:14px;letter-spacing:.1px}
+.brand-sub{font-size:9px;color:#a5b4fc;letter-spacing:1px}
+.sidebar-close{display:none;border:0;background:#ffffff16;color:#fff;width:34px;height:34px;border-radius:10px;font-size:22px;line-height:1}
+.nav-list{display:grid;gap:4px}
+.nav-group-title{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:#94a3b8;font-weight:900;padding:8px 12px 6px}
+.nav-group-spaced{margin-top:12px}
+.nav-btn{width:100%;position:relative;border:1px solid transparent;background:transparent;color:#cbd5e1;text-align:left;padding:10px 11px;border-radius:12px;display:flex;align-items:center;gap:11px;font-size:12px;font-weight:720;transition:background .18s,border-color .18s,color .18s;transform:none}
+.nav-btn .nav-icon{width:25px;height:25px;border-radius:8px;background:#ffffff0d;display:grid;place-items:center;font-size:15px;flex:0 0 25px;color:#c7d2fe}
+.nav-btn:hover{background:#ffffff12;color:#fff;transform:none}
+.nav-btn.active{background:#ffffff;color:#172554;border-color:#ffffff;box-shadow:0 6px 16px #07143a33}
+.nav-btn.active .nav-icon{background:#e0e7ff;color:#3730a3}
+.nav-state{margin-left:auto;min-width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:10px;color:#a7f3d0}
+.nav-state.done:after{content:"✓"}
+.nav-state.current:after{content:"•";font-size:20px;line-height:10px;color:#fbbf24}
+.sidebar-bottom{margin-top:auto;background:#ffffff0b;border:1px solid #ffffff1a;border-radius:15px;padding:13px}
+.offline-label{font-size:11px;font-weight:850;color:#f8fafc;margin-bottom:5px}
+.offline-dot{background:#34d399;width:7px;height:7px}
+.sidebar-bottom p{font-size:10px;color:#aebbd3;line-height:1.5;margin:0}
+.sidebar-progress{margin-top:12px}
+.sidebar-progress-head{display:flex;justify-content:space-between;font-size:9px;color:#cbd5e1;margin-bottom:7px}
+.sidebar-progress .progress-wrap{height:5px;background:#ffffff20}
+.sidebar-progress .progress-bar{background:linear-gradient(90deg,#0d9488,#5eead4)}
+.main-area{min-width:0;padding:24px clamp(18px,3.1vw,46px) 50px;max-width:1680px;width:100%;margin:0 auto}
+.topbar{min-height:42px;margin-bottom:14px}
+.crumb{font-size:10px;letter-spacing:1.25px;color:#64748b;font-weight:850}
+.top-actions{gap:8px}
+.student-chip,.xp-chip{box-shadow:none;border-color:#e2e8f0;font-size:11px;padding:6px 10px}
+.avatar-mini{background:#e0e7ff;color:#3730a3;width:28px;height:28px}
+.xp-chip{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.mobile-menu-bar{display:none}
+.nav-backdrop{display:none}
+.view{animation:pageIn .24s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+h1{font-size:clamp(30px,3.3vw,46px);letter-spacing:-1.8px;line-height:1.06}
+h2{font-size:clamp(22px,2.2vw,29px);letter-spacing:-.9px;line-height:1.15}
+h3{font-size:16px;letter-spacing:-.3px}
+p{line-height:1.65}
+.eyebrow{font-size:9px;letter-spacing:1.5px;color:#4f46e5;font-weight:900;margin-bottom:9px}
+.hero{border-radius:26px;padding:clamp(24px,3.5vw,42px);box-shadow:0 20px 48px rgba(23,37,84,.16);background:linear-gradient(115deg,#172554 0%,#273b83 60%,#4338ca 100%);grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:20px;isolation:isolate}
+.hero:before{width:360px;height:360px;right:-150px;top:-210px;border-color:#ffffff15}
+.hero:after{width:250px;height:250px;right:20%;bottom:-205px;border-color:#ffffff12}
+.hero .eyebrow{color:#99f6e4}
+.hero h1{max-width:670px;margin-bottom:14px;color:#fff}
+.hero-highlight{color:#fbbf24}
+.hero p{font-size:13px;max-width:610px;color:#dbeafe;margin-bottom:18px}
+.hero-art{min-height:235px;z-index:1}
+.hero-art svg{width:min(100%,360px);filter:drop-shadow(0 18px 18px #07143b66)}
+.name-box{max-width:460px;margin:18px 0 0;gap:8px}
+.name-box input{background:#ffffff12;border:1px solid #ffffff42;color:#fff;border-radius:12px;padding:12px 14px;font-size:12px;min-height:44px}
+.name-box input::placeholder{color:#cbd5e1}
+.name-note{font-size:10px;color:#cbd5e1;margin-top:7px}
+.hero-buttons{margin-top:17px;gap:9px}
+.btn{min-height:40px;border-radius:12px;padding:10px 15px;font-size:12px;font-weight:850;box-shadow:none;transition:transform .16s,box-shadow .16s,background .16s}
+.btn:hover{transform:translateY(-1px);filter:none;box-shadow:0 7px 16px rgba(15,23,42,.10)}
+.btn-primary{background:#4338ca;color:#fff;box-shadow:0 7px 16px rgba(67,56,202,.18)}
+.btn-primary:hover{background:#3730a3}
+.btn-light{background:#fff;color:#172554}
+.btn-hero-outline{background:#ffffff12;border:1px solid #ffffff50;color:#fff}
+.btn-ghost{background:#eef2ff;color:#3730a3}
+.btn-outline{background:#fff;border:1px solid #cbd5e1;color:#334155}
+.btn-green{background:#dcfce7;color:#166534}
+.btn-orange{background:#fef3c7;color:#92400e}
+.btn-danger{background:#fee2e2;color:#991b1b}
+.btn-small{min-height:34px;padding:7px 10px;font-size:11px}
+.hero-index{position:absolute;right:24px;bottom:17px;display:flex;align-items:center;gap:8px;color:#c7d2fe;font-size:8px;letter-spacing:1.5px;font-weight:900;z-index:2}
+.hero-index span:first-child{color:#fbbf24;font-size:15px}
+.home-overview{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;margin-top:16px}
+.home-next-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:21px 23px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:22px;min-width:0}
+.next-copy h2{font-size:20px;margin:0 0 6px}
+.next-copy p{font-size:11px;color:var(--muted);margin:0 0 13px;max-width:520px}
+.next-progress{width:125px;flex:0 0 125px;display:grid;justify-items:center;gap:7px;text-align:center}
+.next-progress>span{font-size:9px;color:var(--muted);font-weight:750}
+.next-progress .progress-wrap{width:100%;height:5px}
+.next-progress strong{font-size:9px;color:#475569}
+.progress-ring{--progress:0%;width:76px;height:76px;border-radius:50%;background:conic-gradient(#0d9488 var(--progress),#e2e8f0 0);display:grid;place-items:center;position:relative}
+.progress-ring:before{content:"";position:absolute;inset:7px;background:#fff;border-radius:50%}
+.progress-ring span{position:relative;font-size:15px;font-weight:950;color:#172554}
+.home-quick-stats{display:grid;gap:10px}
+.quick-stat{background:#fff;border:1px solid var(--line);border-radius:17px;padding:14px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.quick-stat-icon{width:36px;height:36px;border-radius:11px;background:#fef3c7;color:#a16207;display:grid;place-items:center;font-size:17px;font-weight:900}
+.quick-stat-icon.teal{background:#ccfbf1;color:#0f766e}
+.quick-stat strong{display:block;font-size:20px;line-height:1.1;color:#172554}
+.quick-stat span:last-child{font-size:10px;color:var(--muted);font-weight:700}
+.journey-section,.badges-section{margin-top:30px}
+.section-head{margin:0 0 14px;align-items:end}
+.section-head h2{margin:0 0 5px}
+.section-head p{font-size:11px;color:var(--muted);margin:0}
+.journey-heading{align-items:center}
+.journey-total{font-size:10px;font-weight:850;color:#4338ca;background:#eef2ff;border-radius:999px;padding:7px 10px;white-space:nowrap}
+.journey-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.journey-step{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;min-width:0;position:relative;transition:border-color .18s,box-shadow .18s,transform .18s}
+.journey-step:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(23,37,84,.07)}
+.journey-step.is-current{border-color:#818cf8;box-shadow:0 0 0 2px #e0e7ff;background:#fbfbff}
+.journey-step.is-done{border-color:#a7f3d0}
+.journey-icon{width:34px;height:34px;border-radius:11px;background:#eef2ff;color:#3730a3;display:grid;place-items:center;font-size:15px;font-weight:900}
+.journey-step.is-done .journey-icon{background:#dcfce7;color:#166534}
+.journey-step.is-current .journey-icon{background:#4338ca;color:#fff}
+.journey-copy{min-width:0}
+.journey-copy h3{font-size:13px;margin:0 0 4px;color:#172554}
+.journey-copy p{font-size:11px;color:#64748b;line-height:1.5;margin:0 0 9px}
+.journey-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.journey-status{font-size:9px;font-weight:900;color:#64748b;text-transform:uppercase;letter-spacing:.7px}
+.journey-step.is-done .journey-status{color:#15803d}
+.journey-step.is-current .journey-status{color:#4338ca}
+.journey-open{border:0;background:transparent;color:#4338ca;font-size:10px;font-weight:900;padding:3px 0}
+.journey-open:hover{text-decoration:underline}
+.badges{gap:8px}
+.badge-item{background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 11px;font-size:10px;box-shadow:0 2px 8px rgba(15,23,42,.025)}
+.badge-item.locked{opacity:.4;filter:grayscale(1)}
+.page-intro{margin:9px 0 18px;align-items:center}
+.page-intro h2{margin:0 0 7px;text-transform:none}
+.page-intro p{font-size:12px;max-width:680px;color:#64748b;line-height:1.6}
+.pill{background:#eef2ff;color:#3730a3;font-size:9px;padding:7px 10px;letter-spacing:.2px}
+.pill.green{background:#dcfce7;color:#166534}
+.pill.orange{background:#fef3c7;color:#92400e}
+.pill.blue{background:#dbeafe;color:#1d4ed8}
+.card,.stat-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:var(--shadow)}
+.card{padding:20px}
+.module-progress{background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px 15px;margin:0 0 14px;box-shadow:0 3px 12px rgba(15,23,42,.025)}
+.progress-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}
+.progress-heading strong{font-size:10px;color:#172554}
+.progress-heading span{font-size:9px;color:#94a3b8;font-weight:700}
+.progress-wrap{background:#e2e8f0;height:7px;border-radius:99px;overflow:hidden}
+.progress-bar{background:linear-gradient(90deg,#4338ca,#0d9488);border-radius:99px;transition:width .3s ease}
+.material-layout{grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:14px;align-items:start}
+.material-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.part-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:13px;min-height:70px;gap:11px;box-shadow:0 2px 7px rgba(15,23,42,.025);color:#0f172a}
+.part-card:hover{background:#f8faff;border-color:#a5b4fc;box-shadow:0 7px 16px rgba(67,56,202,.08);transform:translateY(-1px)}
+.part-card.selected{background:#eef2ff;border:1.5px solid #6366f1;box-shadow:0 0 0 2px #e0e7ff;transform:none}
+.part-number{width:32px;height:32px;border-radius:10px;background:#e0e7ff;color:#3730a3;border:0;font-size:12px}
+.part-card.selected .part-number{background:#4338ca;color:#fff}
+.part-card strong{font-size:12px;color:#172554;font-weight:850;line-height:1.25}
+.part-card small{font-size:10px;color:#64748b;line-height:1.35}
+.detail-panel{position:sticky;top:18px;align-self:start;padding:20px}
+.detail-visual{height:104px;border-radius:14px;background:linear-gradient(135deg,#eef2ff,#ccfbf1);color:#3730a3;margin-bottom:14px}
+.detail-panel p{font-size:12px;color:#475569}
+.info-row{border-top:1px solid #e2e8f0;font-size:11px;padding:11px 0;grid-template-columns:82px minmax(0,1fr);gap:12px}
+.info-row b{color:#334155}
+.board-layout{grid-template-columns:minmax(0,1.35fr) minmax(270px,.65fr);gap:14px}
+.board-card{padding:14px}
+.board-wrap{min-height:460px;background:linear-gradient(145deg,#ecfdf5,#eff6ff);border:1px solid #dbeafe;border-radius:15px;padding:12px}
+.board-svg{max-height:590px}
+.part-hotspot .focus-ring{stroke-width:6}
+.part-hotspot:hover .focus-ring,.part-hotspot.selected .focus-ring{stroke:#f59e0b}
+.board-detail{gap:11px;padding:20px}
+.board-detail .detail-visual{height:118px}
+.board-legend{margin-top:9px}
+.legend-item{font-size:9px}
+.note{background:#fffbeb;border:1px solid #fde68a;color:#854d0e;border-radius:13px;padding:12px 14px;font-size:10px}
+.sim-layout{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:14px;align-items:stretch}
+.sim-workspace{background:linear-gradient(145deg,#eef2ff,#f0fdfa);border:1px solid #dbeafe;border-radius:18px;padding:22px;min-height:320px}
+.sim-piece{border:2px dashed #818cf8;border-radius:16px;box-shadow:0 8px 18px rgba(67,56,202,.08);max-width:280px;padding:20px;touch-action:manipulation}
+.sim-piece:focus-visible{outline:3px solid #0d9488}
+.sim-target{border:2px dashed #94a3b8;border-radius:16px;max-width:320px;min-height:120px;background:#ffffffc9;color:#475569;padding:16px;cursor:pointer}
+.sim-target.ready{border-color:#4338ca;background:#eef2ff;color:#3730a3}
+.sim-target.correct{border-color:#16a34a;background:#dcfce7;color:#166534}
+.step-dot{background:#e2e8f0}
+.step-dot.done{background:#16a34a}
+.step-dot.current{background:#4338ca}
+.case-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px}
+.case-number{font-size:9px;letter-spacing:1.2px;color:#4338ca}
+.case-symptom{font-size:clamp(17px,2vw,22px);color:#172554;line-height:1.4;margin:12px 0}
+.option-grid{gap:9px}
+.option-btn{border:1px solid #e2e8f0;border-radius:12px;padding:12px 13px;font-size:11px;color:#172554;min-height:44px}
+.option-btn:hover{border-color:#a5b4fc;background:#f8faff}
+.option-btn.selected{border-color:#4338ca;background:#eef2ff;color:#312e81;box-shadow:inset 0 0 0 1px #4338ca}
+.option-btn.correct{border-color:#16a34a;background:#dcfce7;color:#166534}
+.option-btn.wrong{border-color:#dc2626;background:#fee2e2;color:#991b1b}
+.feedback{border-radius:12px;padding:13px 14px;font-size:11px}
+.feedback.good{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+.feedback.bad{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+.quiz-tabs{gap:8px;margin:14px 0}
+.tab-btn{background:#fff;border:1px solid #e2e8f0;color:#475569;border-radius:11px;padding:10px 13px;font-size:10px}
+.tab-btn.active{background:#eef2ff;color:#3730a3;border-color:#818cf8;box-shadow:inset 0 0 0 1px #818cf8}
+.match-row{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px}
+.match-row label{font-size:10px;color:#172554}
+.match-row select,.field input,.field textarea,.field select{border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-size:11px;min-height:39px}
+.question{padding:15px 0;border-color:#e2e8f0}
+.question h3{font-size:13px;color:#172554}
+.q-option{border:1px solid #e2e8f0;border-radius:11px;background:#fff;color:#334155;font-size:11px;padding:11px 12px;line-height:1.45}
+.q-option:has(input:checked){background:#eef2ff;border-color:#6366f1;color:#312e81}
+.q-option input,.check-line input{accent-color:#4338ca}
+.essay-box{border:1px solid #cbd5e1;border-radius:12px;font-size:12px;color:#0f172a}
+.result-hero{background:linear-gradient(115deg,#172554,#3730a3);border-radius:18px;padding:22px}
+.result-score{font-size:42px}
+.result-stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px}
+.support-card{background:#fff;border:1px solid #e2e8f0;border-radius:15px;padding:17px}
+.support-card h3{font-size:13px;color:#172554}
+.support-card p{font-size:10px;color:#64748b}
+.reveal{background:#eef2ff;color:#3730a3;font-size:10px}
+.field label{font-size:10px;color:#334155}
+.reflection-grid{gap:12px}
+.reflection-grid .field textarea{min-height:125px}
+.badge-item{color:#172554}
+.toast{background:#172554;border:1px solid #334155}
+.footer-note{font-size:9px;color:#94a3b8}
+.assessment-intro{display:flex;align-items:center;gap:14px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:16px;padding:16px;margin-bottom:13px}
+.assessment-icon{width:44px;height:44px;border-radius:13px;background:#4338ca;color:#fff;display:grid;place-items:center;font-size:20px;font-weight:900;flex:0 0 44px}
+.assessment-intro h3{font-size:16px;color:#172554;margin:0 0 4px}
+.assessment-intro p{font-size:10px;color:#475569;margin:0}
+.assessment-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.7fr);gap:13px;align-items:start}
+.assessment-instructions ul{padding-left:18px;color:#475569;font-size:11px;line-height:1.8}
+.assessment-result{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:18px}
+.assessment-result .result-score{font-size:40px;color:#4338ca}
+.assessment-shell{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:clamp(16px,2.5vw,24px);box-shadow:var(--shadow)}
+.assessment-topline{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:10px;color:#64748b;font-weight:800;margin-bottom:9px}
+.assessment-topline strong{color:#172554}
+.assessment-progress{height:8px;margin-bottom:20px}
+.assessment-question{display:grid;grid-template-columns:42px minmax(0,1fr);gap:13px;align-items:start;margin:12px 0 18px}
+.question-number{width:42px;height:42px;border-radius:13px;background:#eef2ff;color:#3730a3;display:grid;place-items:center;font-size:16px;font-weight:950}
+.assessment-question h3{font-size:17px;line-height:1.45;color:#172554;margin:0}
+.assessment-question p{font-size:10px;color:#64748b;margin:6px 0 0}
+.assessment-controls{display:flex;justify-content:space-between;gap:9px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid #e2e8f0}
+.assessment-controls .control-group{display:flex;gap:8px;align-items:center}
+.assessment-confirm{margin-top:14px;padding:14px;border:1px solid #fde68a;background:#fffbeb;border-radius:13px}
+.assessment-confirm p{font-size:11px;color:#854d0e;margin:0 0 10px}
+.assessment-confirm-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.assessment-meta{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.assessment-meta span{font-size:9px;color:#475569;background:#f1f5f9;border-radius:8px;padding:6px 8px}
+.case-evidence{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin:14px 0}
+.case-evidence span{display:block;font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#64748b;font-weight:900;margin-bottom:6px}
+.case-evidence p{font-size:14px;font-weight:800;color:#172554;margin:0;line-height:1.5}
+.case-stage-label{display:flex;gap:8px;align-items:center;font-size:10px;font-weight:850;color:#4338ca;margin:14px 0 9px}
+.case-stage-label span{width:22px;height:22px;border-radius:50%;background:#eef2ff;display:grid;place-items:center}
+.suspect-selected{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:12px;margin:10px 0}
+.suspect-selected strong{font-size:12px;color:#312e81}
+.suspect-selected small{display:block;color:#64748b;font-size:9px;margin-top:3px}
+@media(max-width:1180px){
+  .app-shell{grid-template-columns:238px minmax(0,1fr)}
+  .sidebar{padding-left:13px;padding-right:13px}
+  .journey-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .board-wrap{min-height:400px}
+}
+@media(max-width:900px){
+  .app-shell{display:block}
+  .sidebar{display:flex;position:fixed;left:0;top:0;bottom:0;width:min(310px,86vw);height:100dvh;transform:translateX(-105%);transition:transform .24s ease;overflow-y:auto;padding:20px 15px;z-index:100}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-close{display:block}
+  .nav-backdrop{display:block;position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);z-index:90;opacity:0;visibility:hidden;transition:.2s}
+  .nav-backdrop.show{opacity:1;visibility:visible}
+  .main-area{padding:18px 20px 38px}
+  .mobile-menu-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .mobile-menu-toggle{border:1px solid #c7d2fe;background:#eef2ff;color:#312e81;border-radius:11px;padding:9px 12px;font-size:11px;font-weight:850}
+  .mobile-menu-toggle span{font-size:14px;margin-right:5px}
+  .mobile-menu-bar>span{font-size:9px;color:#64748b;font-weight:800}
+  .hero{grid-template-columns:minmax(0,1fr) minmax(220px,.75fr)}
+  .hero-art{display:flex;min-height:180px}
+  .home-overview{grid-template-columns:minmax(0,1fr) 190px}
+  .material-layout,.board-layout,.sim-layout{grid-template-columns:1fr}
+  .detail-panel{position:static}
+  .assessment-grid{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .main-area{padding:13px 12px 30px}
+  .topbar{flex-direction:row;align-items:center;margin-bottom:10px}
+  .crumb{font-size:8px;letter-spacing:.8px}
+  .top-actions{gap:5px}
+  .student-chip{font-size:9px;padding:4px 7px}
+  .avatar-mini{width:24px;height:24px}
+  .xp-chip{font-size:9px;padding:6px 8px}
+  .hero{grid-template-columns:1fr;border-radius:20px;padding:22px 18px 30px;gap:4px}
+  .hero h1{font-size:31px;letter-spacing:-1.2px}
+  .hero p{font-size:11px}
+  .hero-art{min-height:130px;margin-top:5px}
+  .hero-art svg{width:min(75%,260px)}
+  .hero-index{right:16px;bottom:12px;font-size:7px}
+  .name-box{flex-direction:column;max-width:none}
+  .name-box .btn{width:100%}
+  .hero-buttons{display:grid;grid-template-columns:1fr 1fr}
+  .hero-buttons .btn{padding:9px 8px;font-size:10px}
+  .home-overview{grid-template-columns:1fr;gap:9px;margin-top:10px}
+  .home-next-card{padding:16px;gap:12px}
+  .next-copy h2{font-size:17px}
+  .next-copy p{font-size:10px}
+  .next-progress{width:90px;flex-basis:90px}
+  .progress-ring{width:62px;height:62px}
+  .progress-ring span{font-size:13px}
+  .home-quick-stats{grid-template-columns:1fr 1fr;gap:8px}
+  .quick-stat{padding:10px;gap:8px}
+  .quick-stat-icon{width:30px;height:30px;font-size:14px}
+  .quick-stat strong{font-size:17px}
+  .quick-stat span:last-child{font-size:9px}
+  .journey-section,.badges-section{margin-top:23px}
+  .journey-grid{grid-template-columns:1fr;gap:8px}
+  .journey-step{padding:11px;grid-template-columns:32px minmax(0,1fr)}
+  .journey-icon{width:32px;height:32px}
+  .journey-heading{align-items:flex-start}
+  .journey-total{font-size:8px;padding:6px 8px}
+  .section-head h2{font-size:21px}
+  .section-head p{font-size:10px}
+  .page-intro{display:block;margin:6px 0 14px}
+  .page-intro h2{font-size:22px}
+  .page-intro p{font-size:10px}
+  .page-intro>.pill{margin-top:8px}
+  .module-progress{padding:10px 11px}
+  .progress-heading strong{font-size:9px}
+  .progress-heading span{font-size:8px}
+  .material-grid,.option-grid,.match-grid,.two-col,.reflection-grid{grid-template-columns:1fr}
+  .material-layout{gap:10px}
+  .part-card{min-height:62px}
+  .card{padding:15px}
+  .board-wrap{min-height:230px;padding:2px}
+  .board-svg{max-height:340px}
+  .board-detail .detail-visual{height:88px}
+  .sim-workspace{padding:15px;min-height:270px}
+  .sim-piece{padding:14px;margin:12px auto}
+  .sim-target{min-height:92px}
+  .case-card{padding:15px}
+  .case-symptom{font-size:17px}
+  .quiz-tabs{display:grid;grid-template-columns:1fr;gap:6px}
+  .tab-btn{text-align:left;border-radius:10px}
+  .match-row{grid-template-columns:1fr;gap:6px}
+  .assessment-intro{padding:12px;gap:10px}
+  .assessment-grid{grid-template-columns:1fr}
+  .assessment-shell{padding:14px}
+  .assessment-question{grid-template-columns:34px minmax(0,1fr);gap:9px}
+  .question-number{width:34px;height:34px;font-size:13px}
+  .assessment-question h3{font-size:14px}
+  .assessment-controls{align-items:stretch;flex-direction:column}
+  .assessment-controls .control-group{display:grid;grid-template-columns:1fr 1fr}
+  .assessment-controls>.btn{width:100%}
+  .assessment-confirm-actions{display:grid;grid-template-columns:1fr 1fr}
+  .result-hero{align-items:flex-start;flex-direction:column;padding:17px}
+  .result-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .result-stat{padding:10px}
+  .result-stat b{font-size:16px}
+  .result-stat span{font-size:8px}
+  .reflection-grid .field textarea{min-height:90px}
+  .footer-note{margin-top:20px}
+}
+@media(max-width:380px){
+  .top-actions .student-chip span:last-child{max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hero h1{font-size:28px}
+  .hero-buttons{grid-template-columns:1fr}
+  .home-next-card{align-items:flex-start}
+  .next-progress{width:75px;flex-basis:75px}
+}
+@media(prefers-reduced-motion:reduce){.sidebar,.nav-backdrop,.journey-step{transition:none!important}}
+@media print{
+  .sidebar,.mobile-menu-bar,.nav-backdrop,.topbar,.btn,.hero-buttons{display:none!important}
+  .app-shell{display:block}.main-area{padding:0;max-width:none}
+  body{background:#fff}.card,.assessment-shell{box-shadow:none}
+}
+
+
+/* Final simulation cascade: keep the physical-object tray styling above all legacy rules. */
+.sim-layout{grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:16px;align-items:stretch}
+.sim-workspace{background:linear-gradient(155deg,#f7f9ff,#f0faf8);border:1px solid #dce7ee;border-radius:19px;padding:20px;min-height:320px;display:flex;flex-direction:column}
+.sim-piece{display:block;width:100%;max-width:none;margin:8px 0 12px;padding:12px;background:#fff;border:1px solid #dce5ed;border-radius:16px;text-align:left;cursor:grab;box-shadow:0 6px 18px #1e293b0a;touch-action:manipulation;transition:border-color .16s,box-shadow .16s,transform .16s}
+.sim-piece:hover{border-color:#9b8cf0;box-shadow:0 10px 22px #4338ca14;transform:translateY(-1px)}
+.sim-piece.selected{border:2px solid #0d9488;background:#f0fdfa;box-shadow:0 0 0 4px #0d948812}
+.sim-piece:active{cursor:grabbing}
+.sim-piece:focus-visible{outline:3px solid #0d9488;outline-offset:3px}
+.piece-illustration{min-height:142px;display:grid;place-items:center;margin:6px 0 2px;padding:6px 10px;border-radius:12px;background:linear-gradient(135deg,#f8fafc,#eef4f8);overflow:hidden}
+.piece-illustration svg{display:block;width:100%;max-width:330px;max-height:158px;height:auto}
+.sim-board-stage{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:17px;background:linear-gradient(145deg,#edf7f2,#eef3fa);border:1px solid #d8e5e1;isolation:isolate}
+.sim-board-stage .board-svg{position:absolute;inset:0;width:100%;height:100%;max-height:none;pointer-events:none}
+.sim-board-stage .part-hotspot{pointer-events:none}
+.sim-dropzone{position:absolute;z-index:5;border:2px solid transparent;background:transparent;border-radius:10px;padding:0;cursor:pointer;touch-action:manipulation;transition:background .16s,border-color .16s,box-shadow .16s}
+.sim-dropzone:hover{border-color:#dc2626;background:#dc262610;box-shadow:0 0 0 3px #dc26261c}
+.sim-dropzone.is-target{border:2px dashed #f59e0b;background:#f59e0b16;box-shadow:0 0 0 3px #f59e0b24}
+.sim-dropzone.is-target:hover,.sim-dropzone.is-target:focus-visible{border-style:solid;background:#0d948822;border-color:#0d9488;box-shadow:0 0 0 4px #0d948822}
+.sim-dropzone.is-complete{border:2px solid #16a34a;background:#16a34a12;cursor:default}
+.sim-installed{position:absolute;z-index:4;pointer-events:none;filter:drop-shadow(0 4px 4px #071b2b55);animation:componentSeat .36s ease-out}
+.sim-installed svg{display:block;width:100%;height:100%;overflow:visible}
+.sim-installed-cpu{left:36.7%;top:18.4%;width:20.3%;height:27.5%}
+.sim-installed-ram{left:53.5%;top:26.4%;width:30%;height:13.5%;transform:rotate(90deg)}
+.sim-installed-atx24{left:77.2%;top:18.4%;width:8.8%;height:35%}
+.sim-installed-sata{left:74.7%;top:61.2%;width:22%;height:14%}
+.sim-installed-gpu{left:27%;top:53.4%;width:39%;height:19%}
+@media(max-width:820px){.sim-layout{grid-template-columns:1fr}.sim-board-stage{max-width:680px;margin-inline:auto}.sim-workspace{min-height:0}}
+@media(max-width:560px){.sim-workspace{padding:14px}.sim-board-stage{border-radius:13px}.sim-dropzone{border-width:1.5px}.piece-illustration{min-height:118px;padding:5px}.piece-illustration svg{max-height:130px}}
+
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="appSidebar" aria-label="Menu pembelajaran">
+    <div class="sidebar-head">
+      <div class="brand">
+        <div class="brand-mark">D</div>
+        <div><div class="brand-title">DETektif<br>Papan Induk</div><div class="brand-sub">Computer Detective Academy</div></div>
+      </div>
+      <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Tutup menu">×</button>
+    </div>
+    <nav class="nav-list" aria-label="Navigasi utama">
+      <div class="nav-group-title">Perjalanan belajar</div>
+      <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span><span>Beranda</span><span class="nav-state"></span></button>
+      <button class="nav-btn" data-page="pretest"><span class="nav-icon">①</span><span>Pretest</span><span class="nav-state" data-nav-state="pretest"></span></button>
+      <button class="nav-btn" data-page="materi"><span class="nav-icon">▤</span><span>Materi interaktif</span><span class="nav-state" data-nav-state="materi"></span></button>
+      <button class="nav-btn" data-page="lab"><span class="nav-icon">⌘</span><span>Laboratorium</span><span class="nav-state" data-nav-state="lab"></span></button>
+      <button class="nav-btn" data-page="simulasi"><span class="nav-icon">⚙</span><span>Simulasi komponen</span><span class="nav-state" data-nav-state="simulasi"></span></button>
+      <button class="nav-btn" data-page="detektif"><span class="nav-icon">⌕</span><span>Game detektif</span><span class="nav-state" data-nav-state="detektif"></span></button>
+      <button class="nav-btn" data-page="kuis"><span class="nav-icon">✳</span><span>Kuis & tantangan</span><span class="nav-state" data-nav-state="kuis"></span></button>
+      <button class="nav-btn" data-page="posttest"><span class="nav-icon">②</span><span>Posttest</span><span class="nav-state" data-nav-state="posttest"></span></button>
+      <div class="nav-group-title nav-group-spaced">Penguatan</div>
+      <button class="nav-btn" data-page="bantuan"><span class="nav-icon">↗</span><span>Remedial & pengayaan</span><span class="nav-state" data-nav-state="bantuan"></span></button>
+      <button class="nav-btn" data-page="refleksi"><span class="nav-icon">✎</span><span>Refleksi belajar</span><span class="nav-state" data-nav-state="refleksi"></span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="offline-label"><span class="offline-dot"></span>Mode offline aktif</div>
+      <p>Progres belajar tersimpan di perangkat ini. Tidak memerlukan akun atau koneksi internet.</p>
+      <div class="sidebar-progress"><div class="sidebar-progress-head"><span>Perjalanan belajar</span><b id="sidebarProgressText">0%</b></div><div class="progress-wrap"><div class="progress-bar" id="sidebarProgress"></div></div></div>
+    </div>
+  </aside>
+  <div class="nav-backdrop" id="navBackdrop"></div>
+
+  <main class="main-area">
+    <div class="topbar">
+      <div class="crumb">INFORMATIKA / KELAS VI / FASE C</div>
+      <div class="top-actions">
+        <div class="student-chip"><span class="avatar-mini">👦</span><span id="studentNameTop">Detektif Muda</span></div>
+        <div class="xp-chip">⭐ <span id="xpTop">0</span> XP</div>
+      </div>
+    </div>
+
+    <div class="mobile-menu-bar">
+      <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-expanded="false" aria-controls="appSidebar"><span>☰</span> Menu belajar</button>
+      <span id="mobileCurrentStep">Computer Detective Academy</span>
+    </div>
+
+    <section class="view active" id="view-home">
+      <div class="hero home-hero">
+        <div class="hero-copy">
+          <div class="eyebrow">Computer Detective Academy · Informatika kelas VI</div>
+          <h1>Selamat datang di <span class="hero-highlight">Computer Detective Academy</span></h1>
+          <p>Masuki laboratorium virtual, kenali delapan komponen motherboard, latih keterampilan teknisi, lalu pecahkan misteri komputer melalui petunjuk yang kamu temukan.</p>
+          <form class="name-box" id="nameForm">
+            <input id="studentNameInput" maxlength="32" placeholder="Tulis nama detektif di sini" aria-label="Nama siswa">
+            <button class="btn btn-light" type="submit">Simpan nama</button>
+          </form>
+          <div class="name-note">Belajar bisa sendiri atau berpasangan. Amati, coba, dan buktikan jawabanmu.</div>
+          <div class="hero-buttons">
+            <button class="btn btn-light" id="homePrimaryAction" data-action="start-learning">Mulai Pretest <span aria-hidden="true">→</span></button>
+            <button class="btn btn-hero-outline" data-page="lab">Lihat laboratorium</button>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 340 260" role="img">
+            <defs><linearGradient id="heroBoard" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#35a878"/><stop offset="1" stop-color="#12644d"/></linearGradient></defs>
+            <g transform="translate(68 22) rotate(8 110 105)">
+              <rect x="0" y="0" width="205" height="205" rx="20" fill="url(#heroBoard)" stroke="#a4e0c6" stroke-width="4"/>
+              <path d="M22 60H82V82H165M28 150H95V130H178M120 22V55M185 90V165" stroke="#a6d8b6" stroke-width="3" fill="none" opacity=".55"/>
+              <rect x="67" y="45" width="75" height="72" rx="8" fill="#c9c9c4" stroke="#737d78" stroke-width="7"/>
+              <rect x="155" y="30" width="12" height="100" rx="4" fill="#d8d5bd"/><rect x="174" y="30" width="12" height="100" rx="4" fill="#d8d5bd"/>
+              <rect x="25" y="24" width="18" height="18" rx="3" fill="#7db3e9"/><rect x="25" y="49" width="18" height="18" rx="3" fill="#7db3e9"/>
+              <rect x="28" y="126" width="120" height="12" rx="4" fill="#273c3a"/><rect x="28" y="151" width="90" height="9" rx="4" fill="#273c3a"/>
+              <circle cx="42" cy="181" r="12" fill="#c7c9c2" stroke="#78827b" stroke-width="3"/>
+            </g>
+            <g transform="translate(14 118)">
+              <circle cx="70" cy="44" r="32" fill="#f3c49d"/><path d="M39 41Q37 2 73 4Q105 6 103 43Q88 20 61 25Q48 29 39 41" fill="#35223a"/>
+              <circle cx="60" cy="44" r="3" fill="#30243a"/><circle cx="82" cy="44" r="3" fill="#30243a"/><path d="M63 60Q72 68 82 59" fill="none" stroke="#a94e4d" stroke-width="3" stroke-linecap="round"/>
+              <path d="M23 145Q27 86 70 85Q113 86 119 145" fill="#fff" stroke="#d8d3e3" stroke-width="4"/>
+              <path d="M69 89L62 145L76 145L71 89" fill="#ed5d52"/><path d="M71 89L76 145" stroke="#bd413b" stroke-width="2"/>
+              <path d="M113 90L150 49" stroke="#f3c49d" stroke-width="13" stroke-linecap="round"/>
+              <circle cx="155" cy="43" r="20" fill="#f3c49d"/><circle cx="155" cy="43" r="27" fill="none" stroke="#ffd47d" stroke-width="5"/>
+            </g>
+            <circle cx="300" cy="34" r="9" fill="#ffd47d"/><path d="M300 13V1M300 67V55M279 34H267M333 34H321" stroke="#ffd47d" stroke-width="3" stroke-linecap="round"/>
+          </svg></div>
+        <div class="hero-index"><span>01</span><span>VIRTUAL COMPUTER LAB</span></div>
+      </div>
+
+      <div class="home-overview">
+        <div class="home-next-card">
+          <div class="next-copy">
+            <div class="eyebrow">Aktivitas berikutnya</div>
+            <h2 id="homeNextTitle">Mulai dengan pretest</h2>
+            <p id="homeNextDesc">Ukur pengetahuan awalmu sebelum menjelajahi motherboard.</p>
+            <button class="btn btn-primary" id="homeNextButton" data-action="start-learning">Mulai Pretest <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="next-progress">
+            <div class="progress-ring" id="progressRing"><span id="homeProgressPercent">0%</span></div>
+            <span>Perjalanan selesai</span>
+            <div class="progress-wrap"><div class="progress-bar" id="homeProgress"></div></div>
+            <strong id="progressLabel">0% selesai</strong>
+          </div>
+        </div>
+        <div class="home-quick-stats">
+          <div class="quick-stat"><span class="quick-stat-icon">✦</span><div><strong id="homeXP">0</strong><span>XP terkumpul</span></div></div>
+          <div class="quick-stat"><span class="quick-stat-icon teal">▦</span><div><strong id="homeParts">0/8</strong><span>Komponen dipelajari</span></div></div>
+        </div>
+      </div>
+
+      <section class="journey-section">
+        <div class="section-head journey-heading"><div><div class="eyebrow">Peta pembelajaran</div><h2>Perjalanan belajarmu</h2><p>Ikuti tahap demi tahap. Kamu tetap boleh membuka aktivitas lain kapan saja.</p></div><span class="journey-total" id="journeyTotal">0 dari 9 tahap</span></div>
+        <div class="journey-grid" id="learningJourney"></div>
+      </section>
+
+      <section class="badges-section">
+        <div class="section-head"><div><div class="eyebrow">Koleksi pencapaian</div><h2>Lencana detektif</h2><p>Lencana terbuka ketika kamu menyelesaikan aktivitas tertentu.</p></div></div>
+        <div class="badges" id="homeBadgesList"></div>
+      </section>
+      <div class="footer-note">DETektif Papan Induk · Media pembelajaran Informatika Kelas VI · Dapat digunakan offline</div>
+    </section>
+
+    <section class="view" id="view-materi">
+      <div class="page-intro"><div><div class="eyebrow">02 / Data collection · Mengumpulkan informasi</div><h2>Kenali rumah para komponen</h2><p>Jelajahi delapan komponen utama. Pilih satu kartu untuk melihat fungsi, letak, dan analoginya, lalu ceritakan kembali dengan bahasamu sendiri.</p></div><span class="pill">8 komponen inti</span></div>
+      <div class="module-progress"><div class="progress-heading"><strong id="materialProgressText">0 dari 8 komponen dipelajari</strong><span>Eksplorasi komponen</span></div><div class="progress-wrap"><div class="progress-bar" id="materialProgressBar"></div></div></div>
+      <div class="material-layout">
+        <div class="material-grid" id="materialGrid"></div>
+        <div class="card detail-panel" id="materialDetail"></div>
+      </div>
+      <div class="note" style="margin-top:16px">Papan induk adalah papan sirkuit utama tempat komponen komputer dipasang dan saling terhubung melalui jalur-jalurnya.</div>
+    </section>
+
+    <section class="view" id="view-lab">
+      <div class="page-intro"><div><div class="eyebrow">03 / Exploration · Mengamati dan menemukan</div><h2>Jelajahi bagian motherboard</h2><p>Amati papan induk dari dekat. Pilih delapan hotspot bernomor untuk menemukan lokasi dan fungsi setiap komponen.</p></div><span class="pill green">Laboratorium virtual</span></div>
+      <div class="module-progress"><div class="progress-heading"><strong id="labProgressText">0 dari 8 titik telah diamati</strong><span>Temukan semua hotspot</span></div><div class="progress-wrap"><div class="progress-bar" id="labProgressBar"></div></div></div>
+      <div class="board-layout">
+        <div class="card board-card">
+          <div class="board-wrap" id="labBoard"></div>
+          <div class="board-legend"><span class="legend-item"><i class="legend-dot"></i>Bagian yang dipilih</span><span class="legend-item">Nomor mengikuti gambar LKPD halaman 23</span></div>
+        </div>
+        <div class="card board-detail" id="labDetail"></div>
+      </div>
+      <div class="note" style="margin-top:14px">Gambar merupakan ilustrasi skematis untuk belajar. Bentuk dan posisi komponen pada motherboard asli dapat berbeda menurut model dan produsennya.</div>
+    </section>
+
+    <section class="view" id="view-simulasi">
+      <div class="page-intro"><div><div class="eyebrow">04 / Verification · Menguji pemahaman</div><h2>Misi teknisi cilik</h2><p>Ambil komponen dengan bentuk fisiknya, lalu pasangkan ke slot yang disorot pada motherboard. Seret komponen atau pilih komponen lalu tekan area tujuan. Simulasi ini merupakan ilustrasi edukatif, bukan perakitan perangkat keras sungguhan.</p></div><span class="pill orange">5 misi praktik</span></div>
+      <div class="module-progress"><div class="progress-heading"><strong id="simProgressText">Misi 0 dari 5 selesai</strong><span>Latihan pemasangan virtual</span></div><div class="progress-wrap"><div class="progress-bar" id="simProgressBar"></div></div></div>
+      <div class="sim-layout">
+        <div class="card">
+          <div id="simContent"></div>
+        </div>
+        <div class="sim-workspace">
+          <div class="eyebrow">Meja komponen</div>
+          <h3>Ambil komponen yang sesuai</h3>
+          <p class="muted" style="font-size:12px">Perhatikan bentuk komponen, chip, konektor, dan bagian penghubungnya. Seret objek ke slot yang disorot atau gunakan tombol pasang.</p>
+          <div id="simPieceArea"></div>
+          <div id="simTargetArea"></div>
+          <div id="simFeedback"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-detektif">
+      <div class="page-intro"><div><div class="eyebrow">05 / Investigation · Menganalisis dan membuktikan</div><h2>Pecahkan misteri komputer</h2><p>Jadilah penyelidik. Baca gejala, pilih komponen yang dicurigai, lalu buktikan dugaanmu dengan alasan yang tepat.</p></div><span class="pill">4 kasus utama + bonus</span></div>
+      <div class="module-progress"><div class="progress-heading"><strong id="detectiveProgressText">0 dari 4 kasus utama diselesaikan</strong><span>Investigasi kasus</span></div><div class="progress-wrap"><div class="progress-bar" id="detectiveProgressBar"></div></div></div>
+      <div class="card" id="detectiveContent"></div>
+      <div class="note" style="margin-top:14px">Catatan: gejala dalam permainan disederhanakan sesuai modul untuk siswa SD. Gejala nyata dapat berbeda menurut merek dan jenis motherboard. Jika memeriksa komputer sungguhan, minta bantuan guru atau teknisi dan pastikan listrik dicabut sebelum membuka casing.</div>
+    </section>
+
+    <section class="view" id="view-kuis">
+      <div class="page-intro"><div><div class="eyebrow">06 / Practice · Menguatkan pemahaman</div><h2>Kuis dan tantangan</h2><p>Pilih salah satu mode permainan. Setiap tantangan membantu menguji ingatan, ketelitian, dan kemampuan mengenali komponen.</p></div><span class="pill blue">3 mode permainan</span></div>
+      <div class="quiz-tabs">
+        <button class="tab-btn active" data-action="quiz-mode" data-mode="match">🔗 Cocokkan fungsi</button>
+        <button class="tab-btn" data-action="quiz-mode" data-mode="quick">⚡ Tantangan cepat</button>
+        <button class="tab-btn" data-action="quiz-mode" data-mode="guess">💡 Tebak komponen</button>
+      </div>
+      <div class="card" id="quizContent"></div>
+    </section>
+
+    <section class="view" id="view-pretest">
+      <div class="page-intro"><div><div class="eyebrow">01 / Starting point · Pengetahuan awal</div><h2>Pretest: uji pengetahuan awal</h2><p>Jawab enam soal untuk mengetahui pemahamanmu sebelum mempelajari motherboard. Kerjakan dengan mandiri dan teliti.</p></div><span class="pill orange">6 soal · 100 poin</span></div>
+      <div id="pretestContent"></div>
+    </section>
+
+    <section class="view" id="view-posttest">
+      <div class="page-intro"><div><div class="eyebrow">07 / Learning check · Evaluasi akhir</div><h2>Posttest: tunjukkan hasil belajarmu</h2><p>Kerjakan enam soal setelah menyelesaikan aktivitas belajar. Bandingkan hasilnya dengan pretest untuk melihat perkembangan pemahamanmu.</p></div><span class="pill green">6 soal · 100 poin</span></div>
+      <div id="posttestContent"></div>
+    </section>
+
+    <section class="view" id="view-bantuan">
+      <div class="page-intro"><div><div class="eyebrow">08 / Follow-up · Belajar sesuai kebutuhan</div><h2>Remedial dan pengayaan</h2><p>Rekomendasi aktivitas menyesuaikan capaian evaluasi. Perkuat bagian yang belum dikuasai atau lanjutkan tantangan untuk memperdalam pemahaman.</p></div><span class="pill green">Penguatan belajar</span></div>
+      <div id="supportContent"></div>
+    </section>
+
+    <section class="view" id="view-refleksi">
+      <div class="page-intro"><div><div class="eyebrow">09 / Generalization · Menyimpulkan</div><h2>Catatan akhir seorang detektif</h2><p>Rangkum pengetahuan baru, pengalaman investigasi, dan pertanyaan yang masih ingin kamu cari jawabannya melalui refleksi 3–2–1.</p></div><span class="pill">Refleksi 3–2–1</span></div>
+      <div class="card">
+        <div class="reflection-grid">
+          <div class="field"><label>3 hal yang aku pelajari</label><textarea id="ref3" placeholder="1. ...&#10;2. ...&#10;3. ..."></textarea></div>
+          <div class="field"><label>2 kasus yang paling menarik</label><textarea id="ref2" placeholder="Kasus 1 dan kasus ..."></textarea></div>
+          <div class="field"><label>1 pertanyaan yang masih aku punya</label><textarea id="ref1" placeholder="Aku masih ingin tahu tentang ..."></textarea></div>
+        </div>
+        <hr class="soft">
+        <div class="field"><label>Seberapa yakin kamu bisa menebak penyebab gejala komputer?</label><div style="display:flex;gap:8px;flex-wrap:wrap" id="confidenceChoices">
+          <label class="q-option"><input type="radio" name="confidence" value="1"> 1 · Belum yakin</label>
+          <label class="q-option"><input type="radio" name="confidence" value="2"> 2 · Mulai yakin</label>
+          <label class="q-option"><input type="radio" name="confidence" value="3"> 3 · Yakin</label>
+          <label class="q-option"><input type="radio" name="confidence" value="4"> 4 · Sangat yakin</label>
+        </div></div>
+        <button class="btn btn-primary" data-action="save-reflection">💾 Simpan refleksi</button>
+        <span id="reflectionSaved" class="muted" style="font-size:11px;margin-left:10px"></span>
+      </div>
+    </section>
+
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+const STORE_KEY = "detektifPapanInduk_v1";
+const PARTS = [
+ {id:1,name:"Soket CPU",short:"Tempat prosesor dipasang",icon:"🧠",location:"Di area tengah atas papan induk pada ilustrasi, berupa dudukan persegi untuk prosesor.",function:"Tempat memasang prosesor. Prosesor menjalankan perintah dan melakukan perhitungan.",analogy:"Seperti kursi khusus untuk otak yang mengatur pekerjaan komputer.",group:"Tempat memasang"},
+ {id:2,name:"Slot RAM",short:"Tempat memasang memori kerja",icon:"📏",location:"Di dekat soket CPU. Bentuknya panjang dan tipis, biasanya terdiri atas beberapa slot.",function:"Tempat memasang RAM. RAM menyimpan sementara data yang sedang dipakai ketika komputer menyala. Isinya hilang saat komputer dimatikan.",analogy:"Seperti meja kerja untuk meletakkan berkas yang sedang digunakan.",group:"Tempat memasang"},
+ {id:3,name:"Konektor daya 24-pin",short:"Jalur listrik dari PSU",icon:"🔌",location:"Di tepi kanan papan induk pada ilustrasi, berupa konektor panjang dengan banyak pin.",function:"Tempat kabel listrik dari PSU masuk ke papan induk agar daya dapat disalurkan ke komponen.",analogy:"Seperti pipa yang mengalirkan tenaga ke seluruh rumah.",group:"Jalur daya"},
+ {id:4,name:"Port SATA",short:"Penghubung SSD atau hard disk",icon:"💾",location:"Di bagian tepi kanan bawah pada ilustrasi. Port ini digunakan untuk menghubungkan penyimpanan SATA.",function:"Menghubungkan SSD atau hard disk ke papan induk. Perangkat penyimpanan menyimpan file dan sistem operasi.",analogy:"Seperti pintu menuju lemari tempat menyimpan file.",group:"Tempat memasang"},
+ {id:5,name:"Slot PCIe",short:"Tempat kartu tambahan",icon:"🧩",location:"Di bagian bawah papan induk, berbentuk slot panjang.",function:"Tempat memasang kartu tambahan, misalnya kartu grafis.",analogy:"Seperti jalur tambahan untuk memasang alat baru agar komputer memiliki kemampuan tertentu.",group:"Tempat memasang"},
+ {id:6,name:"Chipset",short:"Pengatur lalu lintas data",icon:"🚦",location:"Di area papan induk dekat slot PCIe pada ilustrasi. Bentuk dan posisi sebenarnya dapat berbeda.",function:"Mengatur lalu lintas data antara prosesor, memori, dan perangkat lain.",analogy:"Seperti petugas yang mengatur lalu lintas agar perjalanan data lebih teratur.",group:"Pengatur"},
+ {id:7,name:"Baterai CMOS",short:"Menjaga jam dan pengaturan",icon:"🪙",location:"Berbentuk koin kecil pada papan induk. Pada ilustrasi berada di area bawah tengah.",function:"Menjaga jam dan pengaturan komputer tetap tersimpan saat komputer mati atau listrik terputus.",analogy:"Seperti jam cadangan yang tetap berjalan ketika lampu padam.",group:"Pengatur"},
+ {id:8,name:"Panel port I/O",short:"Colokan di bagian belakang",icon:"🔗",location:"Di tepi belakang papan induk. Berisi deretan port untuk menghubungkan perangkat luar.",function:"Tempat mencolokkan perangkat seperti USB, monitor, kabel jaringan, dan audio.",analogy:"Seperti pintu masuk dan keluar untuk menghubungkan rumah dengan dunia luar.",group:"Penghubung ke luar"}
+];
+
+const CASES = [
+ {title:"Kasus 1 · Tidak ada tanda kehidupan",symptom:"Tombol daya ditekan, tetapi lampu tidak menyala, kipas diam, dan layar gelap.",options:["Kabel daya PSU ke konektor 24-pin","RAM","Baterai CMOS","Slot PCIe"],correct:0,reasons:["Tanpa aliran listrik, tidak ada komponen yang bekerja.","RAM menyimpan data sementara saat komputer menyala.","Baterai CMOS menjaga jam dan pengaturan.","Slot PCIe digunakan untuk kartu tambahan."],reason:0,explain:"Lampu dan kipas sama-sama tidak bekerja. Dalam skenario modul, aliran listrik ke papan induk perlu diperiksa lebih dahulu melalui konektor daya 24-pin."},
+ {title:"Kasus 2 · Layar gelap tanpa bunyi",symptom:"Lampu menyala dan kipas berputar, tetapi layar tetap gelap tanpa bunyi.",options:["Prosesor (CPU)","Baterai CMOS","Port SATA","Panel port I/O"],correct:0,reasons:["Prosesor menjalankan perintah; tanpa prosesor komputer tidak dapat memproses pekerjaan awal.","Baterai CMOS menjaga jam dan pengaturan.","Port SATA menghubungkan SSD atau hard disk.","Panel port I/O menjadi tempat mencolokkan perangkat luar."],reason:0,explain:"Sesuai penyederhanaan kasus dalam modul, komponen yang dicurigai adalah prosesor (CPU), yaitu bagian yang menjalankan perintah."},
+ {title:"Kasus 3 · Bunyi bip berulang",symptom:"Terdengar bunyi bip berulang dan layar tetap gelap.",options:["Kartu grafis","Baterai CMOS","RAM","Panel port I/O"],correct:2,reasons:["Kartu grafis adalah kartu tambahan untuk pengolahan tampilan.","Baterai CMOS menjaga jam dan pengaturan.","RAM adalah memori kerja yang dibutuhkan prosesor.","Panel port I/O digunakan untuk menghubungkan perangkat luar."],reason:2,explain:"Dalam skenario pembelajaran pada modul, bunyi bip berulang dan layar gelap menjadi petunjuk untuk memeriksa RAM."},
+ {title:"Kasus 4 · Tidak ada perangkat boot",symptom:"Layar menampilkan tulisan “Tidak ada perangkat boot”.",options:["Baterai CMOS","Penyimpanan SSD/hard disk berisi sistem operasi","Slot PCIe","Konektor daya 24-pin"],correct:1,reasons:["Baterai CMOS menjaga jam dan pengaturan.","Komputer tidak menemukan tempat sistem operasi disimpan.","Slot PCIe digunakan untuk memasang kartu tambahan.","Konektor daya 24-pin menyalurkan listrik ke papan induk."],reason:1,explain:"Komputer sudah menampilkan pesan, tetapi tidak menemukan tempat sistem operasi disimpan. Periksa SSD atau hard disk."},
+ {title:"Kasus bonus · Jam selalu salah",symptom:"Jam dan tanggal selalu kembali salah setiap kali komputer dinyalakan.",options:["Prosesor (CPU)","Baterai CMOS","Slot RAM","Port SATA"],correct:1,reasons:["Prosesor menjalankan perintah dan perhitungan.","Baterai CMOS menjaga jam dan pengaturan saat komputer mati.","RAM menyimpan data sementara.","Port SATA menghubungkan SSD atau hard disk."],reason:1,explain:"Baterai CMOS menjaga jam dan pengaturan tetap tersimpan ketika komputer mati. Jika baterainya habis, jam dapat kembali salah."}
+];
+
+const TEST_QUESTIONS = [
+ {id:1,text:"Prosesor dipasang pada bagian papan induk yang disebut …",options:[["a","Slot RAM"],["b","Soket CPU"],["c","Port SATA"],["d","Slot PCIe"]],correct:"b",why:"Prosesor dipasang pada soket CPU."},
+ {id:2,text:"Fungsi RAM adalah …",options:[["a","Menyimpan file selamanya"],["b","Menyimpan sementara data yang sedang dipakai"],["c","Mengalirkan listrik"],["d","Menampilkan gambar"]],correct:"b",why:"RAM menyimpan sementara data yang sedang digunakan saat komputer menyala."},
+ {id:3,text:"SSD atau hard disk dihubungkan ke papan induk melalui …",options:[["a","Soket CPU"],["b","Baterai CMOS"],["c","Port SATA"],["d","Slot RAM"]],correct:"c",why:"Port SATA menghubungkan SSD atau hard disk ke papan induk."},
+ {id:4,text:"Komputer berbunyi bip berulang dan layarnya gelap. Komponen yang kemungkinan belum terpasang adalah …",options:[["a","Kartu grafis"],["b","Baterai CMOS"],["c","RAM"],["d","Panel port I/O"]],correct:"c",why:"Dalam skenario sederhana pada modul, bunyi bip berulang dan layar gelap menjadi petunjuk untuk memeriksa RAM."},
+ {id:5,text:"Jam komputer selalu salah setiap kali dinyalakan. Komponen yang perlu diganti adalah …",options:[["a","Baterai CMOS"],["b","Prosesor"],["c","SSD"],["d","Chipset"]],correct:"a",why:"Baterai CMOS menjaga jam dan pengaturan tetap tersimpan saat komputer mati."},
+ {id:6,text:"Mengapa papan induk dapat disebut “rumah” bagi semua komponen komputer? Jelaskan dengan bahasamu sendiri.",essay:true,why:"Jawaban yang baik menyebutkan bahwa komponen dipasang pada papan induk, papan induk menghubungkan komponen agar bekerja bersama, dan memberikan contoh komponen."}
+];
+
+const SIM_TASKS = [
+ {title:"Pasang prosesor",item:"Prosesor (CPU)",type:"cpu",icon:"🧠",target:"Soket CPU",targetId:1,tip:"Amati chip prosesor berbentuk persegi. Cocokkan dengan dudukan persegi di area tengah atas papan induk.",success:"Tepat! Prosesor dipasang pada soket CPU."},
+ {title:"Pasang memori kerja",item:"Modul RAM",type:"ram",icon:"📏",target:"Slot RAM",targetId:2,tip:"Amati modul RAM yang memanjang, memiliki chip hitam dan konektor emas. Pasangkan pada slot RAM di dekat soket CPU.",success:"Benar! RAM dipasang pada slot RAM."},
+ {title:"Hubungkan sumber daya",item:"Kabel daya utama 24-pin dari PSU",type:"atx24",icon:"🔌",target:"Konektor daya 24-pin",targetId:3,tip:"Amati kepala konektor besar dengan 24 lubang pin dan kabel warna-warni. Hubungkan ke konektor daya di tepi papan induk.",success:"Bagus! Kabel daya utama dihubungkan ke konektor daya 24-pin."},
+ {title:"Hubungkan penyimpanan",item:"Kabel data SSD SATA",type:"sata",icon:"💾",target:"Port SATA",targetId:4,tip:"Amati kabel SATA dengan konektor berbentuk siku/L. Ujung kabel data dipasang pada port SATA di tepi papan induk.",success:"Tepat! Penyimpanan SATA terhubung melalui port SATA."},
+ {title:"Kenali tempat kartu tambahan",item:"Kartu grafis",type:"gpu",icon:"🧩",target:"Slot PCIe",targetId:5,tip:"Amati kartu grafis dengan kipas dan konektor emas di tepinya. Kartu tambahan ini dipasang pada slot PCIe yang panjang.",success:"Hebat! Kartu grafis dipasang pada slot PCIe."}
+];
+
+const BADGE_INFO = [
+ {id:"first",icon:"🌟",name:"Langkah Pertama",desc:"Memulai petualangan belajar."},
+ {id:"explorer",icon:"🔎",name:"Penjelajah Komponen",desc:"Mempelajari delapan komponen."},
+ {id:"installer",icon:"🛠️",name:"Teknisi Cilik",desc:"Menyelesaikan simulasi."},
+ {id:"detective",icon:"🕵️",name:"Detektif Andal",desc:"Menyelesaikan empat kasus utama."},
+ {id:"matcher",icon:"🔗",name:"Jago Mencocokkan",desc:"Menyelesaikan permainan pasangan."},
+ {id:"quizzer",icon:"⚡",name:"Pemburu Jawaban",desc:"Menyelesaikan tantangan cepat."},
+ {id:"evaluator",icon:"🏅",name:"Siap Dievaluasi",desc:"Menyelesaikan pretest dan posttest."},
+ {id:"reflector",icon:"💭",name:"Pemikir Hebat",desc:"Mengisi refleksi belajar."}
+];
+
+function freshState(){return {name:"",xp:0,badges:[],completed:{},selectedPart:1,simIndex:0,simDone:[],simSelected:false,caseIndex:0,caseSelections:{},caseResults:[],quizMode:"match",matchAnswers:{},quickIndex:0,quickAnswers:[],tests:{pre:null,post:null},testSession:null,reflection:null,remedialDone:{},createdCase:null,view:"home"};}
+function loadState(){
+ try{
+  const raw=localStorage.getItem(STORE_KEY);if(!raw)return freshState();
+  const saved=JSON.parse(raw)||{};const base=freshState();
+  const merged={...base,...saved};
+  merged.completed={...base.completed,...(saved.completed||{})};
+  merged.tests={...base.tests,...(saved.tests||{})};
+  merged.remedialDone={...base.remedialDone,...(saved.remedialDone||{})};
+  merged.badges=Array.isArray(saved.badges)?saved.badges:[];
+  merged.simDone=Array.isArray(saved.simDone)?saved.simDone:[];
+  merged.caseSelections=saved.caseSelections&&typeof saved.caseSelections==="object"?saved.caseSelections:{};
+  merged.caseResults=Array.isArray(saved.caseResults)?saved.caseResults:[];
+  merged.matchAnswers=saved.matchAnswers&&typeof saved.matchAnswers==="object"?saved.matchAnswers:{};
+  merged.quickAnswers=Array.isArray(saved.quickAnswers)?saved.quickAnswers:[];
+  if(merged.view==="evaluasi")merged.view="pretest";
+  return merged;
+ }catch(e){return freshState();}
+}
+let state=loadState();
+let quickTimer=null;
+let quickSeconds=15;
+function stopQuickTimer(){if(quickTimer){clearInterval(quickTimer);quickTimer=null;}}
+function startQuickTimer(){
+ if(quickTimer)return;
+ quickSeconds=15;
+ quickTimer=setInterval(()=>{
+  quickSeconds--;
+  const el=document.getElementById("quickTimer");if(el)el.textContent=quickSeconds;
+  if(quickSeconds<=0){
+   stopQuickTimer();
+   const i=state.quickIndex;
+   if(state.quickAnswers[i]===undefined){state.quickAnswers[i]=-1;persist();renderQuiz();showToast("Waktu habis. Perhatikan pembahasannya, lalu lanjutkan.");}
+  }
+ },1000);
+}
+function persist(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){showToast("Penyimpanan perangkat penuh atau tidak tersedia.");}updateHeader();}
+function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.classList.remove("show"),2600);}
+function award(key,xp,badge){if(state.completed[key])return;state.completed[key]=true;state.xp+=xp;if(badge&&!state.badges.includes(badge))state.badges.push(badge);persist();showToast("Hebat! +" + xp + " XP" + (badge?" · Lencana baru terbuka!":""));}
+function getSupportCompletion(){
+ const result=state.tests.post;
+ if(!result)return false;
+ const score=Number(result.score)||0;
+ if(score<=40)return !!state.remedialDone.A&&!!state.remedialDone.B;
+ if(score<=60){
+  const aMiss=[1,2,3].some(id=>result.answers?.[id]!==TEST_QUESTIONS.find(q=>q.id===id).correct)||result.essayScore<15;
+  const bMiss=[4,5].some(id=>result.answers?.[id]!==TEST_QUESTIONS.find(q=>q.id===id).correct);
+  return (!aMiss||!!state.remedialDone.A)&&(!bMiss||!!state.remedialDone.B);
+ }
+ if(score<=80)return !!state.completed["support-enrichment"]||!!state.completed.matching||!!state.completed.quiz||!!state.completed.guess||!!state.completed["quick-played"]||(state.quickIndex||0)>=5||(state.guessIndex||0)>=3;
+ return !!state.completed["support-enrichment"]||!!state.completed["created-case"];
+}
+function getJourneySteps(){
+ const partsDone=PARTS.filter(p=>!!state.completed["part-"+p.id]).length;
+ const labDone=PARTS.filter(p=>!!state.completed["lab-part-"+p.id]).length;
+ const casesDone=CASES.slice(0,4).filter((c,i)=>!!state.caseSelections[i]?.checked).length;
+ const quizDone=!!(state.completed.matching||state.completed.quiz||state.completed.guess||state.completed["quick-played"]||(state.quickIndex||0)>=5||(state.guessIndex||0)>=3);
+ return [
+  {page:"pretest",label:"Pretest",icon:"①",desc:"Ukur pengetahuan awal sebelum belajar.",done:!!state.tests.pre},
+  {page:"materi",label:"Kenali komponen",icon:"▤",desc:"Pelajari fungsi dan letak delapan komponen.",done:partsDone===8,detail:partsDone+"/8 komponen"},
+  {page:"lab",label:"Jelajahi laboratorium",icon:"⌘",desc:"Temukan delapan komponen pada motherboard.",done:labDone===8,detail:labDone+"/8 hotspot"},
+  {page:"simulasi",label:"Misi teknisi cilik",icon:"⚙",desc:"Latih pemasangan lima komponen secara virtual.",done:state.simDone.length===SIM_TASKS.length,detail:state.simDone.length+"/5 misi"},
+  {page:"detektif",label:"Pecahkan misteri",icon:"⌕",desc:"Analisis gejala dan buktikan dugaanmu.",done:casesDone===4,detail:casesDone+"/4 kasus"},
+  {page:"kuis",label:"Kuis dan tantangan",icon:"✳",desc:"Uji pemahaman melalui tiga mode permainan.",done:quizDone},
+  {page:"posttest",label:"Posttest",icon:"②",desc:"Ukur perkembangan setelah pembelajaran.",done:!!state.tests.post},
+  {page:"bantuan",label:"Remedial & pengayaan",icon:"↗",desc:"Perkuat materi atau ambil tantangan lanjutan.",done:getSupportCompletion()},
+  {page:"refleksi",label:"Refleksi 3–2–1",icon:"✎",desc:"Rangkum hal yang dipelajari dan pertanyaanmu.",done:!!(state.reflection&&(state.reflection.three||state.reflection.two||state.reflection.one))}
+ ];
+}
+function renderJourney(){
+ const root=document.getElementById("learningJourney");if(!root)return;
+ const steps=getJourneySteps();const next=steps.find(s=>!s.done);
+ root.innerHTML=steps.map((s,i)=>{
+  const current=!!next&&next.page===s.page;
+  const status=s.done?"Selesai":current?"Berikutnya":"Belum dimulai";
+  return `<article class="journey-step ${s.done?"is-done":""} ${current?"is-current":""}">
+   <div class="journey-icon">${s.done?"✓":s.icon}</div>
+   <div class="journey-copy"><h3>${String(i+1).padStart(2,"0")} · ${s.label}</h3><p>${s.desc}${s.detail?" · "+s.detail:""}</p>
+    <div class="journey-meta"><span class="journey-status">${status}</span><button class="journey-open" data-page="${s.page}">${s.done?"Buka lagi":current?"Mulai sekarang":"Lihat tahap"} →</button></div>
+   </div>
+  </article>`;
+ }).join("");
+ const done=steps.filter(s=>s.done).length;
+ const total=document.getElementById("journeyTotal");if(total)total.textContent=done+" dari "+steps.length+" tahap";
+}
+function getRecommendedPage(){
+ const steps=getJourneySteps();const next=steps.find(s=>!s.done);
+ return next?next.page:"posttest";
+}
+function updateNavigationStatus(){
+ const steps=getJourneySteps();
+ steps.forEach(s=>{
+  document.querySelectorAll(`[data-nav-state="${s.page}"]`).forEach(el=>{el.classList.toggle("done",s.done);el.classList.toggle("current",!s.done&&getRecommendedPage()===s.page);});
+ });
+}
+function updateHeader(){
+ const name=document.getElementById("studentNameTop");if(name)name.textContent=state.name||"Detektif Muda";
+ const xp=document.getElementById("xpTop");if(xp)xp.textContent=state.xp;
+ const input=document.getElementById("studentNameInput");if(input&&document.activeElement!==input)input.value=state.name||"";
+ const partsDone=PARTS.filter(x=>!!state.completed["part-"+x.id]).length;
+ const xpHome=document.getElementById("homeXP");if(xpHome)xpHome.textContent=state.xp;
+ const partsHome=document.getElementById("homeParts");if(partsHome)partsHome.textContent=partsDone+"/8";
+ const steps=getJourneySteps();const done=steps.filter(s=>s.done).length;const pct=Math.round(done/steps.length*100);
+ const progress=document.getElementById("homeProgress");if(progress)progress.style.width=pct+"%";
+ const label=document.getElementById("progressLabel");if(label)label.textContent=pct+"% selesai";
+ const percent=document.getElementById("homeProgressPercent");if(percent)percent.textContent=pct+"%";
+ const ring=document.getElementById("progressRing");if(ring)ring.style.setProperty("--progress",pct+"%");
+ const sideProgress=document.getElementById("sidebarProgress");if(sideProgress)sideProgress.style.width=pct+"%";
+ const sideText=document.getElementById("sidebarProgressText");if(sideText)sideText.textContent=pct+"%";
+ const next=steps.find(s=>!s.done);const nextTitle=document.getElementById("homeNextTitle");const nextDesc=document.getElementById("homeNextDesc");
+ const primary=document.getElementById("homePrimaryAction");const secondary=document.getElementById("homeNextButton");
+ let cta="Lihat Hasil Belajar";if(!state.tests.pre)cta="Mulai Pretest";else if(!steps[1].done)cta="Mulai Materi";else if(next)cta="Lanjutkan Belajar";
+ if(primary)primary.innerHTML=cta+" <span aria-hidden=\"true\">→</span>";
+ if(secondary)secondary.innerHTML=cta+" <span aria-hidden=\"true\">→</span>";
+ if(nextTitle)nextTitle.textContent=next?next.label:"Seluruh tahap telah diselesaikan";
+ if(nextDesc)nextDesc.textContent=next?next.desc:"Kamu dapat membuka kembali hasil posttest atau mencetak laporan belajarmu.";
+ const mobile=document.getElementById("mobileCurrentStep");if(mobile)mobile.textContent=state.view==="home"?"Computer Detective Academy":(steps.find(s=>s.page===state.view)?.label||"Penguatan belajar");
+ renderJourney();updateNavigationStatus();renderBadges();
+}
+function renderBadges(){
+ const html=BADGE_INFO.map(b=>`<div class="badge-item ${state.badges.includes(b.id)?"":"locked"}"><span style="font-size:21px">${b.icon}</span><span>${b.name}<small style="display:block;color:var(--muted);font-size:9px;font-weight:600;margin-top:2px">${b.desc}</small></span></div>`).join("");
+ const target=document.getElementById("homeBadgesList");if(target)target.innerHTML=html;
+}
+function closeMobileDrawer(){
+ const sidebar=document.getElementById("appSidebar"),backdrop=document.getElementById("navBackdrop"),toggle=document.getElementById("mobileMenuToggle");
+ sidebar?.classList.remove("open");backdrop?.classList.remove("show");toggle?.setAttribute("aria-expanded","false");
+}
+function toggleMobileDrawer(){
+ const sidebar=document.getElementById("appSidebar"),backdrop=document.getElementById("navBackdrop"),toggle=document.getElementById("mobileMenuToggle");
+ const open=!sidebar?.classList.contains("open");sidebar?.classList.toggle("open",open);backdrop?.classList.toggle("show",open);toggle?.setAttribute("aria-expanded",String(open));
+}
+function navigate(page){
+ if(page==="evaluasi")page="pretest";
+ if(page!=="kuis")stopQuickTimer();
+ const valid=["home","pretest","materi","lab","simulasi","detektif","kuis","posttest","bantuan","refleksi"];
+ if(!valid.includes(page))page="home";
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+page));
+ document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ state.view=page;persist();closeMobileDrawer();
+ if(page==="materi")renderMateri();
+ if(page==="lab")renderLab();
+ if(page==="simulasi")renderSimulation();
+ if(page==="detektif")renderDetective();
+ if(page==="kuis")renderQuiz();
+ if(page==="pretest")renderEvaluation("pre");
+ if(page==="posttest")renderEvaluation("post");
+ if(page==="bantuan")renderSupport();
+ if(page==="refleksi")renderReflection();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderPartDetail(p,compact=false){
+ return `<div class="detail-visual">${p.icon}</div><div class="eyebrow">Komponen ${p.id} dari 8</div><h3 style="font-size:21px">${p.name}</h3><p>${p.function}</p><div class="info-row"><b>Letak</b><span>${p.location}</span></div><div class="info-row"><b>Analogi</b><span>${p.analogy}</span></div><div class="info-row"><b>Kelompok</b><span>${p.group}</span></div>${compact?"":`<div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-outline btn-small" data-action="part-prev">← Sebelumnya</button><button class="btn btn-primary btn-small" data-action="part-next">Berikutnya →</button></div>`}`;
+}
+function renderMateri(){
+ const grid=document.getElementById("materialGrid");if(!grid)return;
+ grid.innerHTML=PARTS.map(p=>`<button class="part-card ${p.id===state.selectedPart?"selected":""}" data-part-button="${p.id}"><span class="part-number">${p.id}</span><span><strong>${p.name}</strong><small>${p.short}</small></span></button>`).join("");
+ const p=PARTS.find(x=>x.id===state.selectedPart)||PARTS[0];
+ document.getElementById("materialDetail").innerHTML=renderPartDetail(p);
+ const learned=PARTS.filter(x=>state.completed["part-"+x.id]).length;
+ const text=document.getElementById("materialProgressText");if(text)text.textContent=learned+" dari 8 komponen dipelajari";
+ const bar=document.getElementById("materialProgressBar");if(bar)bar.style.width=(learned/8*100)+"%";
+ if(learned===8)award("learn-part-count",20,"explorer");
+ const homeParts=document.getElementById("homeParts");if(homeParts)homeParts.textContent=learned+"/8";
+}
+function boardSvg(selected=1){
+ return `<svg class="board-svg" viewBox="0 0 720 540" role="img" aria-label="Ilustrasi skematis motherboard dengan delapan komponen yang dapat dipilih">
+ <defs>
+  <linearGradient id="pcb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#25835f"/><stop offset="1" stop-color="#12533f"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e8e9e4"/><stop offset="1" stop-color="#9ca9a2"/></linearGradient>
+  <filter id="shadow"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#123b2d" flood-opacity=".22"/></filter>
+ </defs>
+ <rect x="70" y="28" width="580" height="484" rx="28" fill="url(#pcb)" stroke="#0c4736" stroke-width="7" filter="url(#shadow)"/>
+ <g opacity=".28" fill="none" stroke="#b4e1b7" stroke-width="3">
+  <path d="M180 120H265V170M410 170H460V115M190 260H260V300H335M390 250V300H450M340 430V470H520M470 380H540V420"/>
+  <path d="M200 180H235V220H270M420 210H445V255H520M180 350H220V390H320M500 180H535V250"/>
+  <circle cx="265" cy="170" r="5" fill="#b4e1b7"/><circle cx="460" cy="115" r="5" fill="#b4e1b7"/><circle cx="335" cy="300" r="5" fill="#b4e1b7"/>
+ </g>
+ <g fill="#d9e7dc" opacity=".8"><circle cx="94" cy="52" r="8"/><circle cx="626" cy="52" r="8"/><circle cx="94" cy="488" r="8"/><circle cx="626" cy="488" r="8"/></g>
+ <!-- 8: rear I/O -->
+ <g class="part-hotspot ${selected===8?"selected":""}" data-part="8" tabindex="0" role="button" aria-label="Panel port I/O">
+  <rect class="focus-ring" x="92" y="76" width="93" height="260" rx="12"/>
+  <rect class="component-fill" x="105" y="90" width="68" height="230" rx="8" fill="#1b3d3b" stroke="#9eb8a8" stroke-width="4"/>
+  <g fill="#aebdc1" stroke="#253c3a" stroke-width="3"><rect x="119" y="105" width="38" height="22" rx="3"/><rect x="119" y="141" width="38" height="22" rx="3"/><rect x="119" y="177" width="38" height="22" rx="3"/><rect x="119" y="213" width="38" height="22" rx="3"/></g>
+  <rect x="118" y="251" width="40" height="48" rx="4" fill="#e5e8df"/><path d="M124 260h28M124 270h28M124 280h28M124 290h28" stroke="#52665d" stroke-width="3"/>
+  <circle cx="103" cy="82" r="16" fill="#ffd47d" stroke="#fff" stroke-width="3"/><text x="103" y="88" text-anchor="middle" font-size="17" font-weight="900" fill="#4c2d0c">8</text>
+ </g>
+ <!-- 1: CPU socket -->
+ <g class="part-hotspot ${selected===1?"selected":""}" data-part="1" tabindex="0" role="button" aria-label="Soket CPU">
+  <rect class="focus-ring" x="238" y="72" width="190" height="190" rx="15"/>
+  <rect class="component-fill" x="257" y="91" width="151" height="151" rx="10" fill="#6b746e" stroke="#c8d2ca" stroke-width="8"/>
+  <rect x="277" y="111" width="111" height="111" rx="5" fill="url(#metal)" stroke="#68746d" stroke-width="5"/>
+  <rect x="292" y="126" width="81" height="81" rx="4" fill="#b8b8ae"/>
+  <path d="M248 105h-8v125h8M418 105h8v125h-8" stroke="#e2d9a4" stroke-width="5" fill="none"/>
+  <circle cx="247" cy="81" r="16" fill="#ffd47d" stroke="#fff" stroke-width="3"/><text x="247" y="87" text-anchor="middle" font-size="17" font-weight="900" fill="#4c2d0c">1</text>
+ </g>
+ <!-- 2: RAM slots -->
+ <g class="part-hotspot ${selected===2?"selected":""}" data-part="2" tabindex="0" role="button" aria-label="Slot RAM">
+  <rect class="focus-ring" x="438" y="74" width="106" height="222" rx="12"/>
+  <g class="component-fill" fill="#1e2d2d" stroke="#b4c5b8" stroke-width="4">
+   <rect x="451" y="91" width="18" height="180" rx="4"/><rect x="476" y="91" width="18" height="180" rx="4"/><rect x="501" y="91" width="18" height="180" rx="4"/><rect x="526" y="91" width="12" height="180" rx="3"/>
+  </g>
+  <g stroke="#d8c86d" stroke-width="3"><path d="M455 105v145M480 105v145M505 105v145M529 105v145"/></g>
+  <circle cx="443" cy="81" r="16" fill="#ffd47d" stroke="#fff" stroke-width="3"/><text x="443" y="87" text-anchor="middle" font-size="17" font-weight="900" fill="#4c2d0c">2</text>
+ </g>
+ <!-- 3: 24 pin -->
+ <g class="part-hotspot ${selected===3?"selected":""}" data-part="3" tabindex="0" role="button" aria-label="Konektor daya 24-pin">
+  <rect class="focus-ring" x="557" y="90" width="75" height="205" rx="10"/>
+  <rect class="component-fill" x="572" y="106" width="43" height="170" rx="5" fill="#e5e7dd" stroke="#7c8d83" stroke-width="5"/>
+  <g fill="#283c36"><rect x="580" y="116" width="8" height="9" rx="1"/><rect x="597" y="116" width="8" height="9" rx="1"/><rect x="580" y="132" width="8" height="9" rx="1"/><rect x="597" y="132" width="8" height="9" rx="1"/><rect x="580" y="148" width="8" height="9" rx="1"/><rect x="597" y="148" width="8" height="9" rx="1"/><rect x="580" y="164" width="8" height="9" rx="1"/><rect x="597" y="164" width="8" height="9" rx="1"/><rect x="580" y="180" width="8" height="9" rx="1"/><rect x="597" y="180" width="8" height="9" rx="1"/><rect x="580" y="196" width="8" height="9" rx="1"/><rect x="597" y="196" width="8" height="9" rx="1"/><rect x="580" y="212" width="8" height="9" rx="1"/><rect x="597" y="212" width="8" height="9" rx="1"/><rect x="580" y="228" width="8" height="9" rx="1"/><rect x="597" y="228" width="8" height="9" rx="1"/><rect x="580" y="244" width="8" height="9" rx="1"/><rect x="597" y="244" width="8" height="9" rx="1"/></g>
+  <circle cx="560" cy="96" r="16" fill="#ffd47d" stroke="#fff" stroke-width="3"/><text x="560" y="102" text-anchor="middle" font-size="17" font-weight="900" fill="#4c2d0c">3</text>
+ </g>
+ <!-- 5: PCIe -->
+ <g class="part-hotspot ${selected===5?"selected":""}" data-part="5" tabindex="0" role="button" aria-label="Slot PCIe">
+  <rect class="focus-ring" x="190" y="300" width="285" height="92" rx="12"/>
+  <rect class="component-fill" x="207" y="318" width="245" height="20" rx="4" fill="#202d2b" stroke="#a9b9a9" stroke-width="4"/>
+  <rect x="207" y="360" width="205" height="17" rx="4" fill="#202d2b" stroke="#899b8d" stroke-width="3"/>
+  <g stroke="#d8c86d" stroke-width="3"><path d="M224 321v13M240 321v13M256 321v13M272 321v13M288 321v13M304 321v13M320 321v13M336 321v13M352 321v13M368 321v13M384 321v13M400 321v13"/></g>
+  <circle cx="198" cy="307" r="16" fill="#ffd47d" stroke="#fff" stroke-width="3"/><text x="198" y="313" text-anchor="middle" font-size="17" font-weight="900" fill="#4c2d0c">5</text>
+ </g>
+ <!-- 6: chipset -->
+ <g class="part-hotspot ${selected===6?"selected":""}" data-part="6" tabindex="0" role="button" aria-label="Chipset">
+  <rect class="focus-ring" x="438" y="310" width="104" height="98" rx="12"/>
+  <rect class="component-fill" x="451" y="323" width="77" height="69" rx="6" fill="#4b5a55" stroke="#9fb4a7" stroke-width="5"/>
+  <g fill="#9ba9a1"><rect x="461" y="333" width="8" height="48" rx="2"/><rect x="475" y="333" width="8" height="48" rx="2"/><rect x="489" y="333" width="8" height="48" rx="2"/><rect x="503" y="333" width="8" height="48" rx="2"/></g>
+  <circle cx="441" cy="315" r="16" fill="#ffd47d" stroke="#fff" stroke-width="3"/><text x="441" y="321" text-anchor="middle" font-size="17" font-weight="900" fill="#4c2d0c">6</text>
+ </g>
+ <!-- 4: SATA -->
+ <g class="part-hotspot ${selected===4?"selected":""}" data-part="4" tabindex="0" role="button" aria-label="Port SATA">
+  <rect class="focus-ring" x="548" y="324" width="78" height="83" rx="10"/>
+  <g class="component-fill" fill="#d45b54" stroke="#773e3d" stroke-width="4"><rect x="562" y="339" width="25" height="19" rx="3"/><rect x="594" y="339" width="25" height="19" rx="3"/><rect x="562" y="366" width="25" height="19" rx="3"/><rect x="594" y="366" width="25" height="19" rx="3"/></g>
+  <circle cx="548" cy="329" r="16" fill="#ffd47d" stroke="#fff" stroke-width="3"/><text x="548" y="335" text-anchor="middle" font-size="17" font-weight="900" fill="#4c2d0c">4</text>
+ </g>
+ <!-- 7: CMOS -->
+ <g class="part-hotspot ${selected===7?"selected":""}" data-part="7" tabindex="0" role="button" aria-label="Baterai CMOS">
+  <circle class="focus-ring" cx="362" cy="442" r="50"/>
+  <circle class="component-fill" cx="362" cy="442" r="32" fill="url(#metal)" stroke="#78857d" stroke-width="6"/>
+  <circle cx="362" cy="442" r="23" fill="#cbd0c8" stroke="#8b968e" stroke-width="2"/>
+  <text x="362" y="446" text-anchor="middle" font-size="10" font-weight="800" fill="#53625a">CR2032</text>
+  <circle cx="322" cy="408" r="16" fill="#ffd47d" stroke="#fff" stroke-width="3"/><text x="322" y="414" text-anchor="middle" font-size="17" font-weight="900" fill="#4c2d0c">7</text>
+ </g>
+ <text x="360" y="500" text-anchor="middle" font-size="11" fill="#d6f0df" font-weight="700" letter-spacing="2">MOTHERBOARD · ILUSTRASI SKEMATIS</text>
+ </svg>`;
+}
+function renderLab(){
+ const board=document.getElementById("labBoard");if(!board)return;
+ board.innerHTML=boardSvg(state.selectedPart);
+ const p=PARTS.find(x=>x.id===state.selectedPart)||PARTS[0];
+ document.getElementById("labDetail").innerHTML=renderPartDetail(p);
+ const visited=PARTS.filter(x=>state.completed["lab-part-"+x.id]).length;
+ const text=document.getElementById("labProgressText");if(text)text.textContent=visited+" dari 8 titik telah diamati";
+ const bar=document.getElementById("labProgressBar");if(bar)bar.style.width=(visited/8*100)+"%";
+}
+function selectPart(id){
+ state.selectedPart=Number(id);
+ if(state.view==="lab"){
+  state.completed["lab-part-"+id]=true;persist();renderLab();
+  const labLearned=PARTS.filter(p=>state.completed["lab-part-"+p.id]).length;
+  if(labLearned===8)award("lab",15,null);
+ }else{
+  state.completed["part-"+id]=true;persist();renderMateri();
+  const learned=PARTS.filter(p=>state.completed["part-"+p.id]).length;
+  if(learned===8)award("learn-part-count",20,"explorer");
+ }
+}
+function componentIllustration(type){
+ const art={
+  cpu:`<svg viewBox="0 0 240 190" role="img" aria-label="Prosesor CPU berbentuk chip persegi">
+   <defs><linearGradient id="cpuMetal" x2="0" y2="1"><stop stop-color="#f8fafc"/><stop offset=".5" stop-color="#cbd5e1"/><stop offset="1" stop-color="#94a3b8"/></linearGradient><linearGradient id="cpuEdge" x2="1" y2="1"><stop stop-color="#64748b"/><stop offset="1" stop-color="#334155"/></linearGradient></defs>
+   <g fill="#d6a83e" stroke="#9a6b19" stroke-width="1">${Array.from({length:8},(_,i)=>`<rect x="57" y="${28+i*17}" width="8" height="9" rx="1"/><rect x="175" y="${28+i*17}" width="8" height="9" rx="1"/>`).join('')}${Array.from({length:7},(_,i)=>`<rect x="${73+i*14.2}" y="15" width="9" height="8" rx="1"/><rect x="${73+i*14.2}" y="147" width="9" height="8" rx="1"/>`).join('')}</g>
+   <rect x="57" y="22" width="126" height="126" rx="12" fill="#334155" stroke="#0f172a" stroke-width="5"/>
+   <rect x="67" y="32" width="106" height="106" rx="8" fill="url(#cpuMetal)" stroke="#64748b" stroke-width="3"/>
+   <rect x="82" y="47" width="76" height="76" rx="5" fill="#b7c2ca" stroke="#e2e8f0" stroke-width="2"/>
+   <text x="120" y="90" text-anchor="middle" fill="#475569" font-size="15" font-weight="900" letter-spacing="1">CPU</text><text x="120" y="106" text-anchor="middle" fill="#64748b" font-size="7" font-weight="700">PROCESSOR</text>
+   <path d="M48 36h8M48 56h8M48 76h8M48 96h8M48 116h8M184 36h8M184 56h8M184 76h8M184 96h8M184 116h8" stroke="#eabf59" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
+  ram:`<svg viewBox="0 0 340 150" role="img" aria-label="Modul RAM memanjang dengan chip memori dan konektor emas">
+   <defs><linearGradient id="ramPcb" x2="0" y2="1"><stop stop-color="#24845f"/><stop offset="1" stop-color="#14543f"/></linearGradient></defs>
+   <rect x="18" y="27" width="304" height="88" rx="7" fill="url(#ramPcb)" stroke="#0f513c" stroke-width="4"/>
+   <path d="M30 38h280M30 105h280" stroke="#6dc59a" stroke-width="2" opacity=".65"/>
+   ${Array.from({length:8},(_,i)=>`<rect x="32" y="43" width="27" height="47" rx="4" fill="#172b2c" stroke="#9db9a7" stroke-width="2"/><path d="M37 ${51}h17M37 59h17M37 67h17M37 75h17" stroke="#647d78" stroke-width="1"/>`.replace('x="32"','x="'+(31+i*36)+'"')).join('')}
+   <g fill="#e5b84f" stroke="#9b711c" stroke-width="1">${Array.from({length:28},(_,i)=>`<rect x="${25+i*10.4}" y="115" width="7" height="17" rx="1"/>`).join('')}</g>
+   <path d="M160 115v8h18v-8" fill="#f1f5f9" stroke="#b58b36" stroke-width="1"/>
+   <circle cx="26" cy="33" r="3" fill="#c6e8d2"/><circle cx="314" cy="33" r="3" fill="#c6e8d2"/>
+  </svg>`,
+  atx24:`<svg viewBox="0 0 220 250" role="img" aria-label="Konektor daya ATX 24 pin dengan kabel warna-warni">
+   <g fill="none" stroke-width="7" stroke-linecap="round">${['#f8fafc','#111827','#ef4444','#f59e0b','#f8fafc','#111827','#ef4444','#f59e0b','#f8fafc','#111827','#ef4444','#f59e0b'].map((c,i)=>`<path d="M${67+i*8} 10 C${67+i*8} 42 ${42+i*8} 46 ${42+i*8} 80" stroke="${c}"/>`).join('')}</g>
+   <rect x="28" y="75" width="164" height="153" rx="10" fill="#d9e0dc" stroke="#65766f" stroke-width="5"/>
+   <rect x="38" y="85" width="144" height="133" rx="6" fill="#f1f4f0" stroke="#a4b1aa" stroke-width="2"/>
+   ${Array.from({length:12},(_,i)=>`<rect x="52" y="94" width="31" height="8" rx="2" fill="#293b37"/><rect x="137" y="94" width="31" height="8" rx="2" fill="#293b37"/>`.replaceAll('y="94"',`y="${92+i*10.1}"`)).join('')}
+   <path d="M28 107h-8v28h8M192 107h8v28h-8" fill="none" stroke="#718078" stroke-width="5"/>
+   <text x="110" y="242" text-anchor="middle" fill="#475569" font-size="10" font-weight="900">ATX 24-PIN</text>
+  </svg>`,
+  sata:`<svg viewBox="0 0 360 140" role="img" aria-label="Kabel data SATA merah dengan konektor berbentuk siku">
+   <path d="M72 70 C115 70 125 30 174 30 S235 106 285 78" fill="none" stroke="#1f2937" stroke-width="19" stroke-linecap="round"/>
+   <path d="M72 66 C115 66 125 26 174 26 S235 102 285 74" fill="none" stroke="#dc4b45" stroke-width="10" stroke-linecap="round"/>
+   <path d="M72 76 C115 76 125 36 174 36 S235 112 285 84" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round" opacity=".65"/>
+   <g transform="translate(16 42)"><path d="M0 12h56v48H0z" fill="#202d37" stroke="#0f172a" stroke-width="4"/><path d="M9 20h39v23H9z" fill="#dbe4e6"/><path d="M9 20h8v23H9z" fill="#f59e0b"/><path d="M0 60h56v8H0z" fill="#111827"/></g>
+   <g transform="translate(281 54)"><path d="M0 0h56v44H0z" fill="#202d37" stroke="#0f172a" stroke-width="4"/><path d="M9 8h39v20H9z" fill="#dbe4e6"/><path d="M9 8h8v20H9z" fill="#f59e0b"/><path d="M0 44h56v8H0z" fill="#111827"/></g>
+   <text x="180" y="128" text-anchor="middle" fill="#64748b" font-size="10" font-weight="900" letter-spacing="1">SATA DATA CABLE</text>
+  </svg>`,
+  gpu:`<svg viewBox="0 0 360 180" role="img" aria-label="Kartu grafis dengan dua kipas dan konektor PCI Express">
+   <defs><linearGradient id="gpuBody" x2="0" y2="1"><stop stop-color="#3f5960"/><stop offset="1" stop-color="#172d35"/></linearGradient></defs>
+   <rect x="23" y="22" width="315" height="112" rx="9" fill="url(#gpuBody)" stroke="#0f172a" stroke-width="5"/>
+   <rect x="7" y="29" width="18" height="98" rx="3" fill="#c4cbd0" stroke="#687681" stroke-width="3"/><circle cx="16" cy="42" r="3" fill="#64748b"/><circle cx="16" cy="114" r="3" fill="#64748b"/>
+   ${[112,246].map(cx=>`<circle cx="${cx}" cy="78" r="43" fill="#111c24" stroke="#71818a" stroke-width="4"/><circle cx="${cx}" cy="78" r="34" fill="#263b43" stroke="#9ba9ad" stroke-width="2"/>${Array.from({length:7},(_,i)=>`<path d="M${cx} 78 Q${cx+36*Math.cos(i*Math.PI*2/7)} ${78+36*Math.sin(i*Math.PI*2/7)} ${cx+12*Math.cos(i*Math.PI*2/7+.5)} ${78+12*Math.sin(i*Math.PI*2/7+.5)}Z" fill="#91a2a4" opacity=".9"/>`).join('')}<circle cx="${cx}" cy="78" r="10" fill="#d5dde0" stroke="#64748b" stroke-width="3"/>`).join('')}
+   <path d="M46 140h267v12H46z" fill="#d6a83e" stroke="#956a1c" stroke-width="2"/>
+   ${Array.from({length:28},(_,i)=>`<path d="M${52+i*9.2} 141v10" stroke="#fff0ae" stroke-width="2"/>`).join('')}
+   <text x="180" y="15" text-anchor="middle" fill="#475569" font-size="9" font-weight="900" letter-spacing="1">GRAPHICS CARD</text>
+  </svg>`
+ };
+ return art[type]||`<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="20" y="20" width="160" height="80" rx="10" fill="#cbd5e1"/></svg>`;
+}
+function simDropZoneMarkup(targetId,done){
+ const zones=[
+  {id:1,label:"Soket CPU",style:"left:32.5%;top:13.3%;width:27.5%;height:36.5%;"},
+  {id:2,label:"Slot RAM",style:"left:60%;top:13.5%;width:15%;height:42%;"},
+  {id:3,label:"Konektor daya 24-pin",style:"left:76%;top:16%;width:12%;height:40%;"},
+  {id:4,label:"Port SATA",style:"left:75%;top:59%;width:13%;height:19%;"},
+  {id:5,label:"Slot PCIe",style:"left:25%;top:55%;width:42%;height:20%;"}
+ ];
+ return zones.map(z=>{
+  const correct=z.id===targetId;
+  const attrs=correct?`data-sim-target="${z.id}"`:`data-sim-wrong-target="${z.id}"`;
+  const cls=done&&correct?"is-complete":correct?"is-target":"";
+  return `<button type="button" class="sim-dropzone ${cls}" style="${z.style}" ${attrs} ${done?"disabled":""} aria-label="${correct?"Area pemasangan yang benar: ":"Area motherboard: "}${z.label}" title="${z.label}"></button>`;
+ }).join("");
+}
+function simInstalledMarkup(task){
+ return `<div class="sim-installed sim-installed-${task.type}">${componentIllustration(task.type)}</div>`;
+}
+function showWrongSimPlacement(zoneId){
+ const task=SIM_TASKS[state.simIndex];
+ const part=PARTS.find(p=>p.id===Number(zoneId));
+ const feedback=document.getElementById("simFeedback");
+ if(feedback)feedback.innerHTML=`<div class="feedback bad"><b>Belum tepat.</b> ${part?part.name:"Bagian ini"} bukan tempat untuk ${task.item}. Perhatikan bentuk konektor dan petunjuk misi, lalu coba lagi.</div>`;
+}
+function renderSimulation(){
+ const i=state.simIndex;
+ const progressText=document.getElementById("simProgressText");if(progressText)progressText.textContent="Misi "+state.simDone.length+" dari 5 selesai";
+ const progressBar=document.getElementById("simProgressBar");if(progressBar)progressBar.style.width=(state.simDone.length/5*100)+"%";
+ const content=document.getElementById("simContent");
+ const piece=document.getElementById("simPieceArea");
+ const target=document.getElementById("simTargetArea");
+ const feedback=document.getElementById("simFeedback");
+ if(state.simDone.length===SIM_TASKS.length){
+  content.innerHTML=`<div class="eyebrow">Misi perakitan selesai</div><h2>Kerja bagus, teknisi cilik!</h2><p class="muted" style="font-size:12px">Kamu telah mengenali bentuk fisik lima komponen dan memasangkannya ke lokasi yang tepat pada motherboard.</p><div class="result-score" style="color:var(--green)">5/5</div><button class="btn btn-primary" data-action="reset-sim">Ulangi simulasi</button>`;
+  piece.innerHTML="";target.innerHTML="";feedback.innerHTML="";return;
+ }
+ const task=SIM_TASKS[i];
+ const done=state.simDone.includes(i);
+ const selected=state.simSelected&&!done;
+ const dots=SIM_TASKS.map((x,n)=>`<span class="step-dot ${state.simDone.includes(n)?"done":n===i?"current":""}"></span>`).join("");
+ content.innerHTML=`
+  <div class="sim-mission-head"><div><div class="eyebrow">Misi ${i+1} dari ${SIM_TASKS.length} · ${task.target}</div><h2>${task.title}</h2><p>${task.tip}</p></div><span class="pill ${done?"green":"orange"}">${done?"Selesai":"Pasang komponen"}</span></div>
+  <div class="step-dots">${dots}</div>
+  <div class="sim-board-heading"><strong>Motherboard tujuan</strong><span>Slot tujuan ditandai garis kuning</span></div>
+  <div class="sim-board-stage" id="simBoardStage">${boardSvg(task.targetId)}${done?simInstalledMarkup(task):""}${simDropZoneMarkup(task.targetId,done)}</div>
+  <div class="sim-board-caption">Ilustrasi skematis. Bentuk dan posisi komponen pada motherboard asli dapat berbeda menurut model dan produsennya.</div>`;
+ piece.innerHTML=`<div class="sim-piece ${selected?"selected":""} ${done?"is-installed":""}" id="simPiece" draggable="${!done}" data-sim-piece="true" data-action="select-sim-item" role="button" tabindex="0" aria-label="${done?"Komponen sudah dipasang":`Pilih atau seret ${task.item}`}" aria-pressed="${selected}">
+  <div class="piece-topline"><span>Komponen fisik</span><span>${done?"Terpasang":"Ambil / seret"}</span></div>
+  <div class="piece-illustration">${componentIllustration(task.type)}</div>
+  <div class="piece-label"><span><strong>${task.item}</strong><small>${done?"Komponen telah ditempatkan pada motherboard":selected?"Komponen dipilih · sekarang tekan slot tujuan":"Bentuk komponen ditampilkan sesuai wujud aslinya"}</small></span><span class="piece-grip">${done?"✓":"⠿"}</span></div>
+ </div>`;
+ target.innerHTML=`<div class="sim-target-hint"><span class="hint-dot"></span><span>Tujuan pemasangan: <b>${task.target}</b>. Seret komponen ke slot yang disorot pada gambar motherboard.</span></div><button class="btn btn-primary sim-confirm" data-action="place-sim-item" ${done?"disabled":""}>${done?"✓ Komponen terpasang":selected?"Pasang komponen pada slot":"Pilih komponen terlebih dahulu"}</button>`;
+ feedback.innerHTML=done?`<div class="feedback good">${task.success}</div><button class="btn btn-primary" data-action="sim-next" style="margin-top:12px">${i===SIM_TASKS.length-1?"Lihat hasil":"Misi berikutnya →"}</button>`:`<div class="sim-feedback-area"><div class="muted" style="font-size:10px;line-height:1.5">${selected?"Komponen sudah dipilih. Tekan slot yang disorot atau tombol pasang.":"Belum dipasang. Pilih objek komponen di atas untuk mengaktifkan pemasangan."}</div></div>`;
+}
+function placeSim(){
+ const i=state.simIndex,task=SIM_TASKS[i];
+ if(!state.simSelected){showToast("Pilih kartu komponen terlebih dahulu.");return;}
+ if(!state.simDone.includes(i))state.simDone.push(i);
+ state.simSelected=false;
+ document.getElementById("simFeedback").innerHTML=`<div class="feedback good">${task.success}</div><button class="btn btn-primary" data-action="sim-next" style="margin-top:12px">${i===SIM_TASKS.length-1?"Lihat hasil":"Misi berikutnya →"}</button>`;
+ persist();
+ if(state.simDone.length===SIM_TASKS.length)award("simulation",35,"installer");
+ renderSimulation();
+}
+function renderDetective(){
+ const i=state.caseIndex;const root=document.getElementById("detectiveContent");if(!root)return;
+ const caseCount=CASES.slice(0,4).filter((c,n)=>!!state.caseSelections[n]?.checked).length;
+ const progressText=document.getElementById("detectiveProgressText");if(progressText)progressText.textContent=caseCount+" dari 4 kasus utama diselesaikan";
+ const progressBar=document.getElementById("detectiveProgressBar");if(progressBar)progressBar.style.width=(caseCount/4*100)+"%";
+ if(i>=CASES.length){
+  const mainCorrect=state.caseResults.slice(0,4).filter(Boolean).length;
+  root.innerHTML=`<div class="result-hero"><div><div class="eyebrow" style="color:#99f6e4">Laporan penyelidikan</div><h2 style="margin:0;color:#fff">Misi detektif selesai!</h2><p>Kamu menyelesaikan ${mainCorrect} dari 4 kasus utama dengan benar.</p></div><div class="result-score">${mainCorrect}/4</div></div><div class="result-grid"><div class="result-stat"><b>${mainCorrect}</b><span>Kasus utama benar</span></div><div class="result-stat"><b>${state.caseResults[4]?"Benar":"Belum"}</b><span>Kasus bonus</span></div><div class="result-stat"><b>${mainCorrect>=3?"Tercapai":"Perlu latihan"}</b><span>Target modul: 3 dari 4</span></div></div><p class="muted" style="font-size:11px">Perhatikan kembali alasan pada kasus yang belum tepat. Tujuan permainan adalah menghubungkan gejala dengan fungsi komponen.</p><button class="btn btn-primary" data-action="restart-cases">Ulangi investigasi</button>`;
+  if(mainCorrect>=3)award("detective",35,"detective");updateHeader();return;
+ }
+ const c=CASES[i];const selection=state.caseSelections[i]||{component:null,reason:null,checked:false};
+ const chosen=selection.component!==null&&selection.component!==undefined;
+ const correct=selection.component===c.correct&&selection.reason===c.reason;
+ root.innerHTML=`<div class="case-card">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span class="case-number">${c.title}</span><span class="pill">${i<4?"Kasus utama":"Kasus bonus"}</span></div>
+  <div class="step-dots">${CASES.map((x,n)=>`<span class="step-dot ${n<i?"done":n===i?"current":""}"></span>`).join("")}</div>
+  <div class="case-evidence"><span>Gejala yang ditemukan</span><p>${c.symptom}</p></div>
+  <div class="case-stage-label"><span>1</span> Tentukan komponen yang dicurigai</div>
+  ${!chosen?`<p class="muted" style="font-size:11px">Amati gejalanya. Pilih satu komponen yang menurutmu perlu diperiksa.</p><div class="option-grid">${c.options.map((o,n)=>`<button class="option-btn" data-case-option="${n}">${String.fromCharCode(65+n)}. ${o}</button>`).join("")}</div>`:
+   `<div class="suspect-selected"><div><strong>${c.options[selection.component]}</strong><small>Komponen yang kamu pilih</small></div>${!selection.checked?`<button class="btn btn-outline btn-small" data-action="change-suspect">Ubah pilihan</button>`:""}</div>
+    ${!selection.checked?`<div class="case-stage-label"><span>2</span> Jelaskan alasanmu</div><p class="muted" style="font-size:11px">Pilih alasan yang paling sesuai dengan fungsi komponen tersebut.</p><div class="q-options">${c.reasons.map((r,n)=>`<label class="q-option"><input type="radio" name="caseReason" value="${n}" data-case-reason="${n}" ${selection.reason===n?"checked":""}><span>${r}</span></label>`).join("")}</div>`:""}`}
+  ${selection.checked?`<div class="feedback ${correct?"good":"bad"}"><b>${correct?"Tepat! Dugaanmu terbukti.":"Dugaan belum tepat. Pelajari petunjuk berikut."}</b><br>${c.explain}<br><b>Kunci modul:</b> ${c.options[c.correct]}.</div><button class="btn btn-primary" data-action="case-next" style="margin-top:14px">${i===CASES.length-1?"Lihat laporan":"Lanjut ke kasus berikutnya →"}</button>`:
+   (chosen?`<div style="margin-top:14px"><button class="btn btn-primary" data-action="check-case" ${selection.reason===null||selection.reason===undefined?"disabled":""}>Periksa hasil investigasi</button></div>`:"")}
+ </div>`;
+}
+function checkCase(){
+ const i=state.caseIndex,c=CASES[i],s=state.caseSelections[i]||{};
+ if(s.component===null||s.component===undefined||s.reason===null||s.reason===undefined){showToast("Pilih komponen dan alasan terlebih dahulu.");return;}
+ s.checked=true;state.caseSelections[i]=s;state.caseResults[i]=s.component===c.correct&&s.reason===c.reason;
+ if(CASES.slice(0,4).every((item,n)=>!!state.caseSelections[n]?.checked))state.completed["detective-activity"]=true;
+ persist();renderDetective();
+}
+function renderQuiz(){
+ document.querySelectorAll(".tab-btn[data-action='quiz-mode']").forEach(b=>b.classList.toggle("active",b.dataset.mode===state.quizMode));
+ const root=document.getElementById("quizContent");
+ if(state.quizMode==="match"){
+  const funcs=PARTS.map(p=>({id:p.id,label:p.function}));
+  root.innerHTML=`<div class="eyebrow">Permainan pasangan</div><h3>Pasangkan komponen dengan fungsinya</h3><p class="muted" style="font-size:12px">Pilih fungsi yang paling tepat untuk setiap komponen. Kamu boleh mengubah jawaban sebelum memeriksa.</p><div class="match-grid">${PARTS.map(p=>`<div class="match-row"><label>${p.icon} ${p.name}</label><select data-match="${p.id}"><option value="">Pilih fungsi …</option>${[...funcs].sort(()=>Math.random()-.5).map(f=>`<option value="${f.id}" ${state.matchAnswers[p.id]===String(f.id)?"selected":""}>${f.label}</option>`).join("")}</select></div>`).join("")}</div><div style="display:flex;gap:8px;align-items:center;margin-top:15px;flex-wrap:wrap"><button class="btn btn-primary" data-action="check-match">Periksa pasangan</button><span class="muted" style="font-size:11px" id="matchFeedback"></span></div>`;
+ }else if(state.quizMode==="quick"){
+  const questions=[
+   {q:"Bagian tempat prosesor dipasang adalah …",o:["Slot RAM","Soket CPU","Port SATA"],a:1,why:"Soket CPU menjadi tempat memasang prosesor."},
+   {q:"Komponen yang menyimpan data sementara saat komputer menyala adalah …",o:["RAM","SSD","Baterai CMOS"],a:0,why:"RAM merupakan memori kerja sementara."},
+   {q:"Komponen yang menjaga jam dan pengaturan saat komputer mati adalah …",o:["Chipset","Slot PCIe","Baterai CMOS"],a:2,why:"Baterai CMOS membantu menjaga jam dan pengaturan."},
+   {q:"Kartu grafis dipasang pada …",o:["Slot PCIe","Port SATA","Soket CPU"],a:0,why:"Slot PCIe digunakan untuk kartu tambahan seperti kartu grafis."},
+   {q:"Tempat mencolokkan USB, monitor, dan kabel jaringan adalah …",o:["Panel port I/O","Chipset","Slot RAM"],a:0,why:"Panel port I/O berada di bagian belakang untuk menghubungkan perangkat luar."}
+  ];
+  const i=state.quickIndex;
+  if(i>=questions.length){
+   const score=questions.filter((q,n)=>state.quickAnswers[n]===q.a).length;
+   root.innerHTML=`<div class="result-hero"><div><div class="eyebrow" style="color:#d5c5ff">Tantangan selesai</div><h2 style="color:#fff;margin:0">Kamu sudah mencoba!</h2><p>Terus berlatih agar makin teliti.</p></div><div class="result-score">${score}/5</div></div><button class="btn btn-primary" data-action="restart-quick" style="margin-top:14px">Ulangi tantangan</button>`;
+   if(!state.completed["quick-played"]){state.completed["quick-played"]=true;if(score>=4)award("quiz",20,"quizzer");else persist();}return;
+  }
+  const q=questions[i],answered=state.quickAnswers[i]!==undefined;
+  if(!answered)quickSeconds=15;
+  root.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div class="eyebrow">Tantangan cepat · Soal ${i+1} dari 5</div><span class="pill orange">⏱️ <b id="quickTimer">${quickSeconds}</b> detik</span></div><div class="progress-wrap"><div class="progress-bar" style="width:${i/5*100}%"></div></div><h3 style="font-size:18px;margin-top:18px">${q.q}</h3><div class="q-options">${q.o.map((o,n)=>`<button class="option-btn ${answered&&n===q.a?"correct":""} ${answered&&state.quickAnswers[i]===n&&n!==q.a?"wrong":""}" data-quick-option="${n}" ${answered?"disabled":""}>${String.fromCharCode(65+n)}. ${o}</button>`).join("")}</div>${answered?`<div class="feedback ${state.quickAnswers[i]===q.a?"good":"bad"}">${state.quickAnswers[i]===-1?"Waktu habis. ":""}${q.why}</div><button class="btn btn-primary" data-action="quick-next" style="margin-top:14px">Soal berikutnya →</button>`:""}`;
+  if(!answered)startQuickTimer();else stopQuickTimer();
+ }else{
+  const clues=[
+   {visual:`<svg viewBox="0 0 180 110" width="180" height="110" aria-label="Ilustrasi dudukan prosesor"><rect x="35" y="8" width="110" height="94" rx="9" fill="#66736c" stroke="#34483f" stroke-width="5"/><rect x="49" y="21" width="82" height="68" rx="5" fill="#d6d6cb" stroke="#87938b" stroke-width="5"/><rect x="61" y="33" width="58" height="44" rx="3" fill="#aeb4ac"/><path d="M28 22h7M28 88h7M145 22h7M145 88h7" stroke="#e3bd58" stroke-width="5"/></svg>`,clue:"Aku berbentuk dudukan persegi dan menjadi tempat prosesor dipasang. Siapakah aku?",a:1,opts:["Chipset","Soket CPU","Baterai CMOS"]},
+   {visual:`<svg viewBox="0 0 180 110" width="180" height="110" aria-label="Ilustrasi modul RAM"><g transform="translate(16 10)"><rect x="5" y="5" width="40" height="82" rx="5" fill="#287f5c" stroke="#14533d" stroke-width="4"/><rect x="60" y="5" width="40" height="82" rx="5" fill="#287f5c" stroke="#14533d" stroke-width="4"/><rect x="115" y="5" width="40" height="82" rx="5" fill="#287f5c" stroke="#14533d" stroke-width="4"/><g fill="#d9bc5a"><rect x="11" y="12" width="28" height="18" rx="2"/><rect x="66" y="12" width="28" height="18" rx="2"/><rect x="121" y="12" width="28" height="18" rx="2"/></g><g stroke="#e3c35f" stroke-width="3"><path d="M12 89v8M20 89v8M28 89v8M36 89v8M67 89v8M75 89v8M83 89v8M91 89v8M122 89v8M130 89v8M138 89v8M146 89v8"/></g></g></svg>`,clue:"Aku terdiri dari slot panjang dan tipis. Aku menjadi tempat RAM yang menyimpan data sementara. Siapakah aku?",a:2,opts:["Port SATA","Slot PCIe","Slot RAM"]},
+   {visual:`<svg viewBox="0 0 180 110" width="180" height="110" aria-label="Ilustrasi baterai CMOS"><circle cx="90" cy="55" r="43" fill="#c8cec9" stroke="#75837a" stroke-width="6"/><circle cx="90" cy="55" r="34" fill="#e2e5df" stroke="#a0aaa2" stroke-width="2"/><text x="90" y="60" text-anchor="middle" font-size="13" font-weight="900" fill="#65736a">CR2032</text><path d="M90 14v8M90 88v8" stroke="#75837a" stroke-width="4"/></svg>`,clue:"Aku berbentuk seperti koin kecil dan menjaga jam komputer. Siapakah aku?",a:6,opts:["Konektor 24-pin","Chipset","Baterai CMOS"]}
+  ];
+  const i=state.guessIndex||0;
+  if(i>=clues.length){root.innerHTML=`<h3>Semua teka-teki selesai!</h3><p class="muted">Kamu sudah mengenali petunjuk bentuk dan fungsi komponen.</p><button class="btn btn-primary" data-action="restart-guess">Ulangi tebak komponen</button>`;return;}
+  const q=clues[i];
+  root.innerHTML=`<div class="eyebrow">Tebak gambar komponen · ${i+1}/3</div><div class="detail-visual" style="height:135px">${q.visual}</div><div class="case-symptom">${q.clue}</div><div class="option-grid">${q.opts.map((o,n)=>`<button class="option-btn" data-guess-option="${n}">${o}</button>`).join("")}</div><div id="guessFeedback"></div>`;
+ }
+}
+function checkMatch(){
+ let correct=0,filled=0;
+ PARTS.forEach(p=>{const v=state.matchAnswers[p.id];if(v){filled++;if(Number(v)===p.id)correct++;}});
+ const f=document.getElementById("matchFeedback");
+ if(f)f.textContent=filled+"/8 terisi · "+correct+" pasangan benar.";
+ if(f&&filled===8&&correct===8){award("matching",25,"matcher");f.textContent="Semua pasangan tepat! +25 XP";}
+ else if(f&&filled<8)showToast("Lengkapi semua pasangan terlebih dahulu.");
+ else showToast("Periksa kembali pasangan yang belum tepat.");
+}
+function renderTestReview(result,label){
+ const detail=TEST_QUESTIONS.filter(q=>!q.essay).map(q=>{
+  const chosen=result.answers?.[q.id];
+  const chosenLabel=q.options.find(o=>o[0]===chosen)?.[1]||"Belum dijawab";
+  const correctLabel=q.options.find(o=>o[0]===q.correct)?.[1]||"";
+  const ok=chosen===q.correct;
+  return `<div class="info-row"><b>Soal ${q.id}</b><span><span class="pill ${ok?"green":"orange"}">${ok?"Benar":"Perlu dipelajari"}</span><br>Jawabanmu: ${escapeHTML(chosenLabel)}<br>Kunci: ${escapeHTML(correctLabel)}<br><span class="muted">${q.why}</span></span></div>`;
+ }).join("");
+ return `<div class="card" style="margin-top:14px"><div class="eyebrow">Ulasan ${label}</div><h3>Rincian jawaban</h3><div class="result-grid"><div class="result-stat"><b>${result.correct}</b><span>Jawaban benar (PG)</span></div><div class="result-stat"><b>${result.wrong}</b><span>Jawaban salah/kosong (PG)</span></div><div class="result-stat"><b>${result.essayScore}/20</b><span>Skor uraian</span></div></div>${detail}<div class="info-row"><b>Uraian</b><span>${escapeHTML(result.essay||"Belum ada jawaban.")}<br><span class="muted">Skor diberikan berdasarkan unsur rubrik yang dicentang. Guru dapat memverifikasi kesesuaian jawaban tertulis.</span></span></div></div>`;
+}
+function renderEvaluation(mode){
+ mode=mode||((state.view==="posttest")?"post":"pre");
+ const root=document.getElementById(mode==="pre"?"pretestContent":"posttestContent");if(!root)return;
+ if(state.testSession&&state.testSession.mode===mode){renderTestSession();return;}
+ const result=state.tests[mode];const other=state.tests[mode==="pre"?"post":"pre"];
+ const label=mode==="pre"?"Pretest":"Posttest";
+ const intro=mode==="pre"?"Tes awal membantu mengetahui pengetahuan yang sudah kamu miliki sebelum pembelajaran dimulai.":"Tes akhir membantu melihat pemahaman setelah kamu menyelesaikan perjalanan belajar.";
+ const buttonLabel=result?"Ulangi "+label.toLowerCase():"Mulai "+label.toLowerCase();
+ root.innerHTML=`<div class="assessment-intro"><div class="assessment-icon">${mode==="pre"?"①":"②"}</div><div><div class="eyebrow">${mode==="pre"?"Pengetahuan awal":"Evaluasi akhir"}</div><h3>${label} · 6 soal</h3><p>${intro}</p></div></div>
+  <div class="assessment-grid">
+   <div class="card assessment-instructions"><div class="eyebrow">Sebelum mulai</div><h3>Petunjuk pengerjaan</h3><ul><li>Kerjakan enam soal secara mandiri.</li><li>Pilih satu jawaban untuk soal nomor 1–5.</li><li>Jawab soal nomor 6 dengan kalimatmu sendiri.</li><li>Periksa kembali jawaban sebelum mengirim hasil.</li></ul>
+    <div class="assessment-meta"><span>6 pertanyaan</span><span>5 pilihan ganda</span><span>1 uraian</span><span>100 poin</span></div>
+    <button class="btn btn-primary" data-action="start-test" data-mode="${mode}">${buttonLabel} →</button>
+   </div>
+   <div class="assessment-result">${result?`<div class="eyebrow">Hasil tersimpan</div><h3>${label} selesai</h3><div class="result-score">${result.score}<span style="font-size:14px;color:#64748b">/100</span></div><p class="muted" style="font-size:10px">Dikerjakan ${result.date}. Hasil tersimpan di perangkat ini.</p><span class="pill ${result.score>=61?"green":"orange"}">${result.score>=81?"Pengayaan":result.score>=61?"Penguatan":result.score>=41?"Remedial terarah":"Remedial menyeluruh"}</span>`:`<div class="eyebrow">Belum dikerjakan</div><h3>Hasilmu akan tampil di sini</h3><p class="muted" style="font-size:11px">Setelah semua soal dikirim, nilai dan pembahasan akan tersimpan pada perangkat ini.</p><div class="result-stat"><b>—</b><span>Nilai ${label.toLowerCase()}</span></div>`}</div>
+  </div>
+  ${result?renderTestReview(result,label):""}
+  ${mode==="post"&&state.tests.pre&&state.tests.post?renderComparison(state.tests.pre,state.tests.post):""}
+  ${mode==="pre"&&result?`<div class="card" style="margin-top:13px"><p class="muted" style="font-size:11px;margin:0 0 10px">Pretest selesai. Lanjutkan ke materi untuk mulai menjelajahi komponen motherboard.</p><button class="btn btn-primary" data-page="materi">Mulai materi interaktif →</button></div>`:""}
+  ${mode==="post"&&result?`<div class="card" style="margin-top:13px"><p class="muted" style="font-size:11px;margin:0 0 10px">Posttest selesai. Lihat rekomendasi remedial atau pengayaan berdasarkan hasilmu.</p><button class="btn btn-primary" data-page="bantuan">Lihat rekomendasi belajar →</button></div>`:""}
+  <div class="card" style="margin-top:13px"><h3>Riwayat dan hasil</h3><p class="muted" style="font-size:10px;margin:0 0 10px">Hasil tes tersimpan pada perangkat ini. Kamu dapat mencetak halaman hasil atau menyimpannya sebagai PDF melalui browser.</p><button class="btn btn-outline btn-small" data-action="print-results">Cetak hasil evaluasi</button></div>
+  <div class="card" style="margin-top:13px"><h3>Pedoman penilaian</h3><p class="muted" style="font-size:10px;margin:0">Soal 1–5 masing-masing bernilai 16 poin. Soal uraian nomor 6 bernilai maksimal 20 poin berdasarkan kelengkapan tiga unsur jawaban. Total nilai maksimal 100.</p></div>`;
+}
+function renderComparison(pre,post){
+ const diff=post.score-pre.score;
+ return `<div class="card" style="margin-top:14px"><div class="eyebrow">Perbandingan hasil</div><h3>Perkembangan belajarmu</h3><div class="result-grid"><div class="result-stat"><b>${pre.score}</b><span>Nilai pretest</span></div><div class="result-stat"><b>${post.score}</b><span>Nilai posttest</span></div><div class="result-stat"><b style="color:${diff>=0?"var(--green)":"var(--red)"}">${diff>0?"+":""}${diff}</b><span>Perubahan nilai</span></div></div><p class="muted" style="font-size:12px">${diff>0?"Nilai posttest meningkat. Terus pertahankan kebiasaan belajar dan mencoba.":diff===0?"Nilai tetap. Pelajari kembali bagian yang masih membingungkan.":"Nilai posttest menurun. Coba tinjau kembali materi dan diskusikan dengan guru."}</p></div>`;
+}
+function startTest(mode){
+ state.testSession={mode,questions:TEST_QUESTIONS.map(q=>({id:q.id,options:(q.options||[]).slice().sort(()=>Math.random()-.5)})),answers:{},essay:"",criteria:[false,false,false],index:0,confirm:false};
+ state.view=mode==="pre"?"pretest":"posttest";persist();
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+state.view));
+ document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===state.view));
+ renderEvaluation(mode);
+}
+function renderTestSession(){
+ const s=state.testSession;if(!s)return;
+ const mode=s.mode;const root=document.getElementById(mode==="pre"?"pretestContent":"posttestContent");if(!root)return;
+ const index=Math.max(0,Math.min(TEST_QUESTIONS.length-1,Number(s.index)||0));s.index=index;
+ const q=TEST_QUESTIONS[index];const qSession=s.questions.find(x=>x.id===q.id);
+ const answeredCount=TEST_QUESTIONS.filter(item=>item.essay?!!s.essay.trim():!!s.answers[item.id]).length;
+ const isAnswered=q.essay?!!s.essay.trim():!!s.answers[q.id];
+ const questionBody=q.essay?`<textarea class="essay-box" id="essayAnswer" placeholder="Menurutku, papan induk disebut rumah komponen karena ...">${escapeHTML(s.essay||"")}</textarea><div class="check-list"><b style="font-size:10px">Periksa jawabanmu. Apakah sudah memuat unsur berikut?</b>${["Menyebutkan bahwa komponen dipasang pada papan induk.","Menjelaskan bahwa papan induk menghubungkan komponen agar bekerja bersama.","Memberikan contoh komponen pada papan induk."].map((t,i)=>`<label class="check-line"><input type="checkbox" data-essay-criteria="${i}" ${s.criteria[i]?"checked":""}>${t}</label>`).join("")}</div><small class="muted">Rubrik: 3 unsur = 20; 2 unsur = 15; 1 unsur = 10; jawaban ada tetapi belum tepat = 5; kosong = 0.</small>`:
+  `<div class="q-options">${qSession.options.map(([key,label])=>`<label class="q-option"><input type="radio" name="test-${q.id}" value="${key}" data-test-answer="${q.id}" ${s.answers[q.id]===key?"checked":""}> <span>${key.toUpperCase()}. ${label}</span></label>`).join("")}</div>`;
+ root.innerHTML=`<div class="assessment-shell">
+  <div class="assessment-topline"><span>${mode==="pre"?"PRETEST":"POSTTEST"} · <strong>Soal ${index+1} dari 6</strong></span><span>${answeredCount}/6 terisi</span></div>
+  <div class="progress-wrap assessment-progress"><div class="progress-bar" style="width:${(index+1)/6*100}%"></div></div>
+  <div class="assessment-question"><div class="question-number">${String(index+1).padStart(2,"0")}</div><div><div class="eyebrow">${q.essay?"Pertanyaan uraian":"Pilihan ganda"}</div><h3>${q.text}</h3><p>${q.essay?"Tuliskan jawaban dengan bahasamu sendiri.":"Pilih satu jawaban yang paling tepat."}</p></div></div>
+  <div class="question-body">${questionBody}</div>
+  <div class="assessment-controls"><button class="btn btn-outline" data-action="test-prev" ${index===0?"disabled":""}>← Sebelumnya</button><div class="control-group">${index<5?`<button class="btn btn-primary" data-action="test-next">${isAnswered?"Soal berikutnya":"Lewati sementara"} →</button>`:`<button class="btn btn-primary" data-action="request-submit-test">Periksa dan kirim hasil →</button>`}</div></div>
+  ${s.confirm?`<div class="assessment-confirm"><p><b>Kirim jawaban sekarang?</b><br>Jawaban yang belum diisi akan dihitung sebagai kosong. Setelah dikirim, hasil tes akan disimpan.</p><div class="assessment-confirm-actions"><button class="btn btn-outline btn-small" data-action="cancel-submit-test">Periksa lagi</button><button class="btn btn-primary btn-small" data-action="submit-test">Ya, kirim hasil</button></div></div>`:""}
+ </div>`;
+}
+function submitTest(){
+ const s=state.testSession;if(!s)return;
+ s.essay=document.getElementById("essayAnswer")?.value||s.essay||"";
+ let correct=0,wrong=0,score=0;
+ TEST_QUESTIONS.filter(q=>!q.essay).forEach(q=>{if(s.answers[q.id]===q.correct){correct++;score+=16;}else wrong++;});
+ const checked=s.criteria.filter(Boolean).length;
+ let essayScore=0;if(s.essay.trim()){essayScore=checked===3?20:checked===2?15:checked===1?10:5;}
+ score+=essayScore;
+ const result={score,correct,wrong,essayScore,date:new Date().toLocaleDateString("id-ID"),answers:s.answers,essay:s.essay,criteria:s.criteria.slice()};
+ state.tests[s.mode]=result;state.testSession=null;
+ award(s.mode==="pre"?"pretest":"posttest",s.mode==="pre"?10:20,s.mode==="post"?"evaluator":null);
+ persist();renderEvaluation(s.mode);renderEvaluation(s.mode==="pre"?"post":"pre");renderSupport();
+ showToast("Tes selesai. Nilaimu "+score+" dari 100.");
+}
+function renderSupport(){
+ const root=document.getElementById("supportContent");
+ const result=state.tests.post||state.tests.pre;
+ let recommendation=`<div class="note">Kerjakan evaluasi untuk mendapatkan rekomendasi kegiatan yang lebih sesuai dengan kebutuhan belajarmu.</div>`;
+ if(result){
+  const score=result.score;
+  if(score<=40)recommendation=`<div class="feedback bad"><b>Capaian ${score}% · Remedial menyeluruh.</b><br>Ulangi Remedial A untuk mengenali letak dan fungsi komponen, lalu Remedial B untuk menganalisis gejala komputer.</div>`;
+  else if(score<=60){const aMiss=[1,2,3].some(id=>result.answers?.[id]!==TEST_QUESTIONS.find(q=>q.id===id).correct)||result.essayScore<15;const bMiss=[4,5].some(id=>result.answers?.[id]!==TEST_QUESTIONS.find(q=>q.id===id).correct);recommendation=`<div class="feedback bad"><b>Capaian ${score}% · Remedial pada bagian yang diperlukan.</b><br>${aMiss?"Remedial A disarankan untuk letak dan fungsi komponen. ":"Bagian Remedial A sudah cukup baik. "}${bMiss?"Remedial B disarankan untuk analisis gejala komputer.":"Bagian analisis gejala sudah cukup baik."}</div>`;}
+  else if(score<=80)recommendation=`<div class="feedback good"><b>Capaian ${score}% · Sudah mencapai ketuntasan.</b><br>Tidak perlu remedial. Perkuat bagian yang masih membingungkan melalui kuis Detektif Papan Induk.</div>`;
+  else recommendation=`<div class="feedback good"><b>Capaian ${score}% · Pengayaan.</b><br>Kamu dapat mencoba tantangan lanjutan dan membuat kasus detektif sendiri.</div>`;
+ }
+ root.innerHTML=`${recommendation}<div class="grid two-col" style="margin-top:14px">
+ <div class="support-card"><div class="eyebrow">Remedial A · TP 1 dan TP 2</div><h3>Pasang Rumahku</h3><p>Latihan mengenali tempat memasang komponen dan menjelaskan fungsinya.</p><button class="btn btn-primary btn-small" data-action="start-remedial" data-remedial="A">Mulai Remedial A →</button></div>
+ <div class="support-card"><div class="eyebrow">Remedial B · TP 3</div><h3>Detektif Berpandu</h3><p>Latihan membaca gejala dan memilih komponen yang perlu diperiksa.</p><button class="btn btn-primary btn-small" data-action="start-remedial" data-remedial="B">Mulai Remedial B →</button></div>
+ </div>
+ <div id="remedialArea" style="margin-top:14px"></div>
+ <div class="section-head"><div><h2>Pengayaan</h2><p>Tantangan untuk memperdalam pemahaman.</p></div></div>
+ <div class="grid two-col">
+  <div class="support-card"><h3>🏙️ Papan induk seperti kota</h3><p>Jika papan induk adalah sebuah kota, apa yang menjadi prosesor, RAM, jalur-jalur di papan, dan PSU? Berikan alasan.</p><button class="btn btn-ghost btn-small" data-action="reveal" data-target="cityReveal">Lihat contoh analogi</button><div class="reveal" id="cityReveal">Prosesor seperti balai kota yang mengambil keputusan; RAM seperti meja kerja untuk berkas yang sedang dipakai; jalur di papan seperti jalan raya; PSU seperti pembangkit listrik. Analogi lain dapat diterima jika alasannya masuk akal.</div></div>
+  <div class="support-card"><h3>📱 Bandingkan papan induk</h3><p>Bandingkan papan induk komputer laboratorium dengan laptop atau ponsel: ukuran, cara komponen dipasang, dan kemudahan menggantinya.</p><button class="btn btn-ghost btn-small" data-action="reveal" data-target="compareReveal">Lihat contoh jawaban</button><div class="reveal" id="compareReveal">Komputer laboratorium umumnya lebih besar dan komponennya banyak dipasang pada soket atau slot sehingga lebih mudah diganti. Laptop dan ponsel lebih kecil; banyak komponen menyatu atau dipatri. Persamaannya: papan induk menjadi tempat komponen terpasang dan terhubung.</div></div>
+  <div class="support-card"><h3>🕵️ Detektif Level 2 · SSD tidak terbaca</h3><p>SSD kedua sudah terpasang di casing, tetapi komputer tidak mengenalinya. Apa yang perlu diperiksa?</p><button class="btn btn-ghost btn-small" data-action="reveal" data-target="ssdReveal">Periksa pembahasan</button><div class="reveal" id="ssdReveal">Periksa kabel data SSD yang belum terhubung ke port SATA pada papan induk. Kabel daya dari PSU juga perlu diperiksa.</div></div>
+  <div class="support-card"><h3>⚡ Detektif Level 2 · Komputer lambat</h3><p>Komputer lambat saat membuka banyak aplikasi. Ada empat slot RAM, tetapi baru satu yang terisi. Apa tantangan yang dapat dicoba?</p><button class="btn btn-ghost btn-small" data-action="reveal" data-target="ramReveal">Periksa pembahasan</button><div class="reveal" id="ramReveal">Pertimbangkan memasang RAM tambahan pada slot yang kosong. RAM adalah memori kerja; kapasitas lebih besar dapat memberi ruang kerja lebih lega, dengan tetap memperhatikan kecocokan perangkat.</div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>✍️ Buat kartu kasusmu sendiri</h3><p class="muted" style="font-size:11px">Tulis gejala baru, komponen yang menjadi kunci, dan alasanmu. Simpan untuk didiskusikan dengan teman.</p><div class="field"><label>Gejala komputer</label><textarea id="customCaseSymptom" placeholder="Contoh: ...">${escapeHTML(state.createdCase?.symptom||"")}</textarea></div><div class="field"><label>Komponen yang perlu diperiksa</label><select id="customCaseAnswer"><option value="">Pilih komponen</option>${PARTS.map(p=>`<option value="${p.name}" ${state.createdCase?.answer===p.name?"selected":""}>${p.name}</option>`).join("")}</select></div><div class="field"><label>Alasan</label><textarea id="customCaseReason" placeholder="Komponen ini perlu diperiksa karena ...">${escapeHTML(state.createdCase?.reason||"")}</textarea></div><button class="btn btn-primary btn-small" data-action="save-custom-case">Simpan kartu kasus</button><span class="muted" id="customCaseSaved" style="font-size:11px;margin-left:8px"></span></div>`;
+}
+function renderRemedial(type){
+ const area=document.getElementById("remedialArea");
+ if(type==="A"){
+  area.innerHTML=`<div class="card"><div class="eyebrow">Remedial A · Pasang rumahku</div><h3>Latihan letak dan fungsi komponen</h3><p class="muted" style="font-size:11px">Jawab tiga soal. Kriteria tuntas dalam modul adalah minimal 2 dari 3 soal benar.</p>
+  <div class="question"><h3>1. Colokan tempat kabel listrik dari PSU masuk ke papan induk disebut …</h3><div class="q-options"><label class="q-option"><input type="radio" name="ra1" value="a"> Port SATA</label><label class="q-option"><input type="radio" name="ra1" value="b"> Konektor daya 24-pin</label><label class="q-option"><input type="radio" name="ra1" value="c"> Slot RAM</label><label class="q-option"><input type="radio" name="ra1" value="d"> Soket CPU</label></div></div>
+  <div class="question"><h3>2. Baterai berbentuk koin pada papan induk berguna untuk …</h3><div class="q-options"><label class="q-option"><input type="radio" name="ra2" value="a"> Menjalankan semua perintah</label><label class="q-option"><input type="radio" name="ra2" value="b"> Menyimpan file selamanya</label><label class="q-option"><input type="radio" name="ra2" value="c"> Menjaga jam dan pengaturan saat komputer mati</label><label class="q-option"><input type="radio" name="ra2" value="d"> Mencolokkan USB</label></div></div>
+  <div class="question"><h3>3. Pilih satu komponen dan fungsi yang sesuai.</h3><div class="two-col"><div class="field"><label>Komponen</label><select id="ra3part"><option value="">Pilih komponen</option>${PARTS.map(p=>`<option value="${p.id}">${p.name}</option>`).join("")}</select></div><div class="field"><label>Fungsi</label><select id="ra3func"><option value="">Pilih fungsi</option><option value="1">Tempat memasang prosesor</option><option value="2">Menyimpan data sementara saat komputer menyala</option><option value="3">Menghubungkan SSD atau hard disk</option><option value="4">Menyalurkan daya dari PSU ke papan induk</option><option value="5">Menjaga jam dan pengaturan saat komputer mati</option></select></div></div><small class="muted">Pilih pasangan yang benar, lalu jelaskan kembali dengan bahasamu sendiri kepada guru atau teman.</small></div>
+  <button class="btn btn-primary" data-action="check-remedial" data-remedial="A">Periksa jawaban</button><div id="remedialFeedback"></div></div>`;
+ }else{
+  area.innerHTML=`<div class="card"><div class="eyebrow">Remedial B · Detektif berpandu</div><h3>Latihan membaca gejala komputer</h3><p class="muted" style="font-size:11px">Pilih jawaban yang tepat. Kriteria tuntas dalam modul adalah minimal 2 dari 3 soal benar dengan alasan.</p>
+  <div class="question"><h3>1. Komputer menyala, kipas berputar, tetapi layar gelap dan tidak terdengar bunyi apa pun. Komponen yang kemungkinan belum terpasang adalah …</h3><div class="q-options"><label class="q-option"><input type="radio" name="rb1" value="a"> RAM</label><label class="q-option"><input type="radio" name="rb1" value="b"> Prosesor (CPU)</label><label class="q-option"><input type="radio" name="rb1" value="c"> Baterai CMOS</label><label class="q-option"><input type="radio" name="rb1" value="d"> Port SATA</label></div></div>
+  <div class="question"><h3>2. Layar menampilkan tulisan “Tidak ada perangkat boot”. Komponen yang perlu dicek adalah …</h3><div class="q-options"><label class="q-option"><input type="radio" name="rb2" value="a"> Baterai CMOS</label><label class="q-option"><input type="radio" name="rb2" value="b"> Kipas</label><label class="q-option"><input type="radio" name="rb2" value="c"> SSD atau hard disk berisi sistem operasi</label><label class="q-option"><input type="radio" name="rb2" value="d"> Slot PCIe</label></div></div>
+  <div class="question"><h3>3. Lampu tidak menyala, kipas diam, dan layar gelap saat tombol daya ditekan. Apa yang kamu cek lebih dahulu?</h3><div class="q-options"><label class="q-option"><input type="radio" name="rb3" value="a"> Kabel daya PSU ke konektor 24-pin</label><label class="q-option"><input type="radio" name="rb3" value="b"> RAM</label><label class="q-option"><input type="radio" name="rb3" value="c"> Baterai CMOS</label></div><div class="field"><label>Alasan</label><select id="rb3reason"><option value="">Pilih alasan</option><option value="a">Tanpa aliran listrik, tidak ada komponen yang bekerja.</option><option value="b">RAM menyimpan data sementara.</option><option value="c">Baterai CMOS menjaga jam komputer.</option></select></div></div>
+  <button class="btn btn-primary" data-action="check-remedial" data-remedial="B">Periksa jawaban</button><div id="remedialFeedback"></div></div>`;
+ }
+}
+function checkRemedial(type){
+ let score=0,details=[];
+ if(type==="A"){
+  const a=document.querySelector('input[name="ra1"]:checked')?.value;
+  const b=document.querySelector('input[name="ra2"]:checked')?.value;
+  const p=document.getElementById("ra3part")?.value,f=document.getElementById("ra3func")?.value;
+  const q3ok=(p==="1"&&f==="1")||(p==="2"&&f==="2")||(p==="4"&&f==="3")||(p==="3"&&f==="4")||(p==="7"&&f==="5");
+  [a==="b",b==="c",q3ok].forEach((ok,i)=>{if(ok)score++;details.push(`Soal ${i+1}: ${ok?"benar":"perlu diperiksa"}`);});
+ }else{
+  const a=document.querySelector('input[name="rb1"]:checked')?.value;
+  const b=document.querySelector('input[name="rb2"]:checked')?.value;
+  const c=document.querySelector('input[name="rb3"]:checked')?.value;
+  const r=document.getElementById("rb3reason")?.value;
+  [a==="b",b==="c",c==="a"&&r==="a"].forEach((ok,i)=>{if(ok)score++;details.push(`Soal ${i+1}: ${ok?"benar":"perlu diperiksa"}`);});
+ }
+ const passed=score>=2;
+ state.remedialDone[type]=passed;persist();
+ document.getElementById("remedialFeedback").innerHTML=`<div class="feedback ${passed?"good":"bad"}"><b>Hasil: ${score}/3 (${Math.round(score/3*100)}%). ${passed?"Kriteria latihan tercapai!":"Ayo pelajari kembali petunjuk dan coba lagi."}</b><br>${details.join(" · ")}<br>${passed?"Sampaikan kembali alasan jawabanmu kepada guru atau teman.":"Baca ulang kartu bantuan, kemudian ulangi latihan."}</div>`;
+ if(passed){state.completed["support-remedial-"+type]=true;persist();showToast("Remedial "+type+" selesai dengan baik.");}
+}
+function renderReflection(){
+ const r=state.reflection;if(!r)return;
+ document.getElementById("ref3").value=r.three||"";
+ document.getElementById("ref2").value=r.two||"";
+ document.getElementById("ref1").value=r.one||"";
+ document.querySelectorAll('input[name="confidence"]').forEach(x=>x.checked=String(r.confidence||"")===x.value);
+}
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+document.addEventListener("click",e=>{
+ if(e.target.id==="navBackdrop"||e.target.id==="sidebarClose"){closeMobileDrawer();return;}
+ const nav=e.target.closest("[data-page]");if(nav){navigate(nav.dataset.page);return;}
+ const partBtn=e.target.closest("[data-part-button]");if(partBtn){selectPart(partBtn.dataset.partButton);return;}
+ const simWrong=e.target.closest("[data-sim-wrong-target]");if(simWrong){if(!state.simSelected){showToast("Pilih komponen fisik terlebih dahulu.");return;}showWrongSimPlacement(simWrong.dataset.simWrongTarget);return;}
+ const simTarget=e.target.closest("[data-sim-target]");if(simTarget){placeSim();return;}
+ const svgPart=e.target.closest("[data-part]");if(svgPart){selectPart(svgPart.dataset.part);return;}
+ const caseOption=e.target.closest("[data-case-option]");if(caseOption){const s=state.caseSelections[state.caseIndex]||{component:null,reason:null,checked:false};if(!s.checked)s.component=Number(caseOption.dataset.caseOption);state.caseSelections[state.caseIndex]=s;renderDetective();return;}
+ const reason=e.target.closest("[data-case-reason]");if(reason){const s=state.caseSelections[state.caseIndex]||{component:null,reason:null,checked:false};if(!s.checked)s.reason=Number(reason.dataset.caseReason);state.caseSelections[state.caseIndex]=s;renderDetective();return;}
+ const quick=e.target.closest("[data-quick-option]");if(quick){stopQuickTimer();const i=state.quickIndex;state.quickAnswers[i]=Number(quick.dataset.quickOption);persist();renderQuiz();return;}
+ const guess=e.target.closest("[data-guess-option]");if(guess){const idx=state.guessIndex||0;const correct=[1,2,2][idx];const ok=Number(guess.dataset.guessOption)===correct;const f=document.getElementById("guessFeedback");if(f)f.innerHTML=`<div class="feedback ${ok?"good":"bad"}">${ok?"Tepat! Kamu berhasil membaca petunjuk.":"Belum tepat. Coba ingat kembali bentuk dan fungsi komponen."}</div><button class="btn btn-primary" data-action="guess-next" style="margin-top:12px">Berikutnya →</button>`;if(ok)state.guessScore=(state.guessScore||0)+1;return;}
+ const btn=e.target.closest("[data-action]");if(!btn)return;
+ const a=btn.dataset.action;
+ if(a==="toggle-menu"){toggleMobileDrawer();}
+ if(a==="start-learning"){const target=getRecommendedPage();navigate(target);if(target==="pretest")showToast("Mulailah dengan pretest untuk mengetahui pemahaman awal.");}
+ if(a==="part-prev"){selectPart(Math.max(1,state.selectedPart-1));}
+ if(a==="part-next"){selectPart(Math.min(8,state.selectedPart+1));}
+ if(a==="change-suspect"){const s=state.caseSelections[state.caseIndex];if(s){s.component=null;s.reason=null;state.caseSelections[state.caseIndex]=s;persist();renderDetective();}}
+ if(a==="select-sim-item"){state.simSelected=true;renderSimulation();}
+ if(a==="place-sim-item")placeSim();
+ if(a==="sim-next"){state.simIndex++;state.simSelected=false;persist();renderSimulation();}
+ if(a==="reset-sim"){state.simIndex=0;state.simDone=[];state.simSelected=false;persist();renderSimulation();}
+ if(a==="check-case")checkCase();
+ if(a==="case-next"){state.caseIndex++;persist();renderDetective();}
+ if(a==="restart-cases"){state.caseIndex=0;state.caseSelections={};state.caseResults=[];persist();renderDetective();}
+ if(a==="quiz-mode"){stopQuickTimer();state.quizMode=btn.dataset.mode;renderQuiz();}
+ if(a==="check-match")checkMatch();
+ if(a==="quick-next"){stopQuickTimer();state.quickIndex++;persist();renderQuiz();}
+ if(a==="restart-quick"){stopQuickTimer();state.quickIndex=0;state.quickAnswers=[];persist();renderQuiz();}
+ if(a==="guess-next"){state.guessIndex=(state.guessIndex||0)+1;if(state.guessIndex>=3)award("guess",15,null);persist();renderQuiz();}
+ if(a==="restart-guess"){state.guessIndex=0;state.guessScore=0;renderQuiz();}
+ if(a==="start-test"){startTest(btn.dataset.mode);}
+ if(a==="test-prev"){if(state.testSession){state.testSession.index=Math.max(0,(state.testSession.index||0)-1);state.testSession.confirm=false;persist();renderTestSession();}}
+ if(a==="test-next"){if(state.testSession){state.testSession.index=Math.min(5,(state.testSession.index||0)+1);state.testSession.confirm=false;persist();renderTestSession();}}
+ if(a==="request-submit-test"){if(state.testSession){state.testSession.confirm=true;renderTestSession();}}
+ if(a==="cancel-submit-test"){if(state.testSession){state.testSession.confirm=false;renderTestSession();}}
+ if(a==="submit-test")submitTest();
+ if(a==="print-results")window.print();
+ if(a==="start-remedial"){renderRemedial(btn.dataset.remedial);document.getElementById("remedialArea")?.scrollIntoView({behavior:"smooth",block:"start"});}
+ if(a==="check-remedial")checkRemedial(btn.dataset.remedial);
+ if(a==="reveal"){document.getElementById(btn.dataset.target)?.classList.toggle("show");state.completed["support-enrichment"]=true;persist();}
+ if(a==="save-custom-case"){
+  state.createdCase={symptom:document.getElementById("customCaseSymptom").value.trim(),answer:document.getElementById("customCaseAnswer").value,reason:document.getElementById("customCaseReason").value.trim()};
+  if(!state.createdCase.symptom||!state.createdCase.answer||!state.createdCase.reason){showToast("Lengkapi gejala, komponen, dan alasan.");return;}
+  state.completed["created-case"]=true;persist();document.getElementById("customCaseSaved").textContent="Kartu kasus tersimpan di perangkat ini.";
+ }
+ if(a==="save-reflection"){
+  state.reflection={three:document.getElementById("ref3").value,two:document.getElementById("ref2").value,one:document.getElementById("ref1").value,confidence:document.querySelector('input[name="confidence"]:checked')?.value||""};
+  if(!state.reflection.three&&!state.reflection.two&&!state.reflection.one){showToast("Isi refleksi terlebih dahulu.");return;}
+  award("reflection",10,"reflector");persist();document.getElementById("reflectionSaved").textContent="Refleksi tersimpan.";
+ }
+});
+document.addEventListener("change",e=>{
+ if(e.target.matches("[data-match]")){state.matchAnswers[e.target.dataset.match]=e.target.value;persist();}
+ if(e.target.matches("[data-test-answer]")){if(state.testSession){state.testSession.answers[e.target.dataset.testAnswer]=e.target.value;persist();}}
+ if(e.target.matches("[data-essay-criteria]")){if(state.testSession){state.testSession.criteria[Number(e.target.dataset.essayCriteria)]=e.target.checked;persist();}}
+ if(e.target.id==="essayAnswer"&&state.testSession){state.testSession.essay=e.target.value;persist();}
+});
+document.addEventListener("input",e=>{
+ if(e.target.id==="essayAnswer"&&state.testSession){state.testSession.essay=e.target.value;}
+});
+document.addEventListener("dragstart",e=>{
+ const p=e.target.closest("[data-sim-piece]");if(p&&e.dataTransfer){e.dataTransfer.setData("text/plain","sim-piece");e.dataTransfer.effectAllowed="move";}
+});
+document.addEventListener("dragover",e=>{if(e.target.closest("[data-sim-target],[data-sim-wrong-target]")){e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect="move";}});
+document.addEventListener("drop",e=>{
+ const correct=e.target.closest("[data-sim-target]");
+ const wrong=e.target.closest("[data-sim-wrong-target]");
+ if(correct){e.preventDefault();state.simSelected=true;placeSim();return;}
+ if(wrong){e.preventDefault();state.simSelected=true;showWrongSimPlacement(wrong.dataset.simWrongTarget);}
+});
+document.addEventListener("keydown",e=>{
+ const simPiece=e.target.closest&&e.target.closest("[data-sim-piece]");
+ if(simPiece&&(e.key==="Enter"||e.key===" ")){e.preventDefault();if(!state.simDone.includes(state.simIndex)){state.simSelected=true;renderSimulation();}}
+ const part=e.target.closest&&e.target.closest(".part-hotspot");
+ if(part&&(e.key==="Enter"||e.key===" ")){e.preventDefault();selectPart(part.dataset.part);}
+});
+document.getElementById("mobileMenuToggle").addEventListener("click",toggleMobileDrawer);
+document.getElementById("nameForm").addEventListener("submit",e=>{
+ e.preventDefault();const val=document.getElementById("studentNameInput").value.trim();
+ if(!val){showToast("Tulis nama terlebih dahulu.");return;}
+ state.name=val.slice(0,32);persist();if(!state.badges.includes("first")){state.badges.push("first");state.xp+=5;persist();}showToast("Halo, "+state.name+"! Petualanganmu siap dimulai.");
+});
+document.getElementById("studentNameInput").addEventListener("change",e=>{state.name=e.target.value.trim().slice(0,32);persist();});
+document.getElementById("ref3").addEventListener("input",()=>{});
+document.addEventListener("input",e=>{
+ if(e.target.id==="customCaseSymptom"||e.target.id==="customCaseReason"){/* stored when Save is pressed */}
+});
+function init(){
+ updateHeader();renderBadges();renderMateri();renderLab();renderSimulation();renderDetective();renderQuiz();renderEvaluation("pre");renderEvaluation("post");renderSupport();renderReflection();
+ if(state.view&&state.view!=="home")navigate(state.view==="evaluasi"?"pretest":state.view);
+ else navigate("home");
+}
+init();
+</script>
+</body>
+</html>
